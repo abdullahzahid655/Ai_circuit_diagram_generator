@@ -1,0 +1,73 @@
+{
+  "phase": "Phase 2 \u2014 Computer Vision Pipeline",
+  "stages": [
+    "S1 Preprocessing",
+    "S2 YOLO11 Detection",
+    "S3 OCR Value Extraction",
+    "S4 Wire Tracing"
+  ],
+  "hardware": "PC1: 2\u00d7 RTX 2080 (training) | PC2: GTX 1650 (inference)",
+  "pipeline_results": [
+    {
+      "input": "/home/claude/phase1/synthetic_data/images/val/vcc_000845.jpg",
+      "success": true,
+      "quality_score": 0.019,
+      "num_symbols": 0,
+      "num_edges": 0,
+      "num_values": 0,
+      "timing": {
+        "preprocess_ms": 375.7,
+        "detection_ms": 0.4,
+        "ocr_ms": 0.0,
+        "wire_ms": 11.4,
+        "total_ms": 387.5
+      },
+      "warnings": [
+        "Used adaptive threshold (Otsu ink_frac=0.10% out of range)",
+        "Low quality score (0.019) \u2014 results may be unreliable. Consider re-scanning at higher resolution.",
+        "Stage 2 (YOLO11) not available \u2014 install: pip install ultralytics  and provide weights file.",
+        "Stage 3 (OCR) not available \u2014 install: pip install paddlepaddle paddleocr"
+      ]
+    },
+    {
+      "input": "/home/claude/phase1/synthetic_data/images/val/capacitor_polarized_000096.jpg",
+      "success": true,
+      "quality_score": 0.102,
+      "num_symbols": 0,
+      "num_edges": 0,
+      "num_values": 0,
+      "timing": {
+        "preprocess_ms": 123.7,
+        "detection_ms": 0.3,
+        "ocr_ms": 0.0,
+        "wire_ms": 13.9,
+        "total_ms": 137.9
+      },
+      "warnings": [
+        "Used adaptive threshold (Otsu ink_frac=0.14% out of range)",
+        "Stage 2 (YOLO11) not available \u2014 install: pip install ultralytics  and provide weights file.",
+        "Stage 3 (OCR) not available \u2014 install: pip install paddlepaddle paddleocr"
+      ]
+    },
+    {
+      "input": "/home/claude/phase1/synthetic_data/images/val/nand_gate_001235.jpg",
+      "success": true,
+      "quality_score": 0.232,
+      "num_symbols": 0,
+      "num_edges": 0,
+      "num_values": 0,
+      "timing": {
+        "preprocess_ms": 539.8,
+        "detection_ms": 0.3,
+        "ocr_ms": 0.0,
+        "wire_ms": 10.4,
+        "total_ms": 550.5
+      },
+      "warnings": [
+        "Used adaptive threshold (Otsu ink_frac=0.15% out of range)",
+        "Stage 2 (YOLO11) not available \u2014 install: pip install ultralytics  and provide weights file.",
+        "Stage 3 (OCR) not available \u2014 install: pip install paddlepaddle paddleocr"
+      ]
+    }
+  ]
+}

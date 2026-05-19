@@ -1,0 +1,49 @@
+{
+  "stage": "Stage 3 - OCR & Value Extraction",
+  "normalization_tests": {
+    "passed": 22,
+    "failed": 0,
+    "total": 22
+  },
+  "ocr_engines": {
+    "primary": "PaddleOCR (offline, fast, print+handwriting)",
+    "fallback": "TrOCR microsoft/trocr-base-handwritten",
+    "strategy": "PaddleOCR first; TrOCR if confidence < 0.4"
+  },
+  "unit_normalization": {
+    "si_prefixes_supported": [
+      "T",
+      "G",
+      "M",
+      "k",
+      "K",
+      "m",
+      "u",
+      "\u00b5",
+      "n",
+      "p",
+      "meg",
+      "Meg",
+      "MEG",
+      "mil",
+      "uf",
+      "mf",
+      "pf"
+    ],
+    "value_types": [
+      "resistance",
+      "capacitance",
+      "inductance",
+      "voltage",
+      "current",
+      "power",
+      "frequency"
+    ],
+    "iec_shortform": "4R7=4.7\u03a9, 2K2=2.2k\u03a9, 4n7=4.7nF"
+  },
+  "install_commands": {
+    "paddleocr": "pip install paddlepaddle paddleocr",
+    "trocr": "pip install transformers torch",
+    "onnxruntime": "pip install onnxruntime-gpu"
+  }
+}

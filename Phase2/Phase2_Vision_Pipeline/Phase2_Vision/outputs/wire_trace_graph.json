@@ -1,0 +1,150 @@
+{
+  "nodes": [
+    {
+      "id": 0,
+      "class_name": "resistor",
+      "bbox": [
+        130,
+        280,
+        170,
+        310
+      ],
+      "confidence": 0.95,
+      "orientation": 90,
+      "value": null,
+      "ports": [
+        {
+          "port_id": "pin1",
+          "position": [
+            130,
+            295
+          ]
+        },
+        {
+          "port_id": "pin2",
+          "position": [
+            170,
+            295
+          ]
+        }
+      ],
+      "net_id": null
+    },
+    {
+      "id": 1,
+      "class_name": "resistor",
+      "bbox": [
+        280,
+        280,
+        320,
+        310
+      ],
+      "confidence": 0.93,
+      "orientation": 90,
+      "value": null,
+      "ports": [
+        {
+          "port_id": "pin1",
+          "position": [
+            280,
+            295
+          ]
+        },
+        {
+          "port_id": "pin2",
+          "position": [
+            320,
+            295
+          ]
+        }
+      ],
+      "net_id": null
+    },
+    {
+      "id": 2,
+      "class_name": "resistor",
+      "bbox": [
+        430,
+        280,
+        470,
+        310
+      ],
+      "confidence": 0.91,
+      "orientation": 90,
+      "value": null,
+      "ports": [
+        {
+          "port_id": "pin1",
+          "position": [
+            430,
+            295
+          ]
+        },
+        {
+          "port_id": "pin2",
+          "position": [
+            470,
+            295
+          ]
+        }
+      ],
+      "net_id": null
+    },
+    {
+      "id": 3,
+      "class_name": "voltage_source_dc",
+      "bbox": [
+        30,
+        180,
+        70,
+        220
+      ],
+      "confidence": 0.97,
+      "orientation": 0,
+      "value": null,
+      "ports": [
+        {
+          "port_id": "+",
+          "position": [
+            30,
+            200
+          ]
+        },
+        {
+          "port_id": "-",
+          "position": [
+            70,
+            200
+          ]
+        }
+      ],
+      "net_id": null
+    },
+    {
+      "id": 4,
+      "class_name": "ground",
+      "bbox": [
+        535,
+        185,
+        565,
+        215
+      ],
+      "confidence": 0.99,
+      "orientation": 0,
+      "value": null,
+      "ports": [
+        {
+          "port_id": "gnd",
+          "position": [
+            550,
+            215
+          ]
+        }
+      ],
+      "net_id": null
+    }
+  ],
+  "nets": {},
+  "num_components": 5,
+  "num_connections": 0
+}

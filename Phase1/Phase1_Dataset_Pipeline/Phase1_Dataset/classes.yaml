@@ -1,0 +1,94 @@
+# AI Circuit Symbol Dataset — YOLO v8 Configuration
+# Generated: Phase 1 Data Pipeline
+# Project: AI Circuit One-Line Diagram Generator
+
+path: ./synthetic_data  # dataset root
+train: images/train     # 70% split
+val:   images/val       # 20% split
+test:  images/test      # 10% split
+
+nc: 82  # number of classes
+
+names:
+  0: resistor
+  1: resistor_variable
+  2: potentiometer
+  3: capacitor
+  4: capacitor_polarized
+  5: capacitor_variable
+  6: inductor
+  7: inductor_iron_core
+  8: transformer
+  9: transformer_3phase
+  10: diode
+  11: zener_diode
+  12: led
+  13: schottky_diode
+  14: tvs_diode
+  15: bjt_npn
+  16: bjt_pnp
+  17: mosfet_n
+  18: mosfet_p
+  19: opamp
+  20: comparator
+  21: ldo_regulator
+  22: voltage_reference
+  23: breaker
+  24: breaker_3pole
+  25: fuse
+  26: fuse_cartridge
+  27: contactor
+  28: relay
+  29: relay_coil
+  30: overload_relay
+  31: gfci
+  32: surge_arrester
+  33: disconnect_switch
+  34: voltage_source_dc
+  35: voltage_source_ac
+  36: current_source_dc
+  37: current_source_ac
+  38: battery
+  39: ground
+  40: chassis_ground
+  41: earth_ground
+  42: vcc
+  43: gnd_power
+  44: motor_ac
+  45: motor_dc
+  46: generator
+  47: alternator
+  48: transformer_distribution
+  49: busbar
+  50: busbar_3phase
+  51: vfd
+  52: plc
+  53: hmi
+  54: voltmeter
+  55: ammeter
+  56: wattmeter
+  57: oscilloscope
+  58: and_gate
+  59: or_gate
+  60: not_gate
+  61: nand_gate
+  62: nor_gate
+  63: xor_gate
+  64: flip_flop_d
+  65: mux
+  66: junction
+  67: wire_crossing
+  68: terminal
+  69: connector_2pin
+  70: connector_4pin
+  71: switch_spst
+  72: switch_spdt
+  73: switch_3pole
+  74: lamp
+  75: buzzer
+  76: speaker
+  77: antenna
+  78: crystal
+  79: ferrite_bead
+  80: test_point
+  81: shield

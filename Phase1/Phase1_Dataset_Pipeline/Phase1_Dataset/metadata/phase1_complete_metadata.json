@@ -1,0 +1,86 @@
+{
+  "phase": "Phase 1 \u2014 Data Pipeline",
+  "project": "AI Circuit One-Line Diagram Generator",
+  "generated_date": "2025-05-11",
+  "dataset_summary": {
+    "total_images": 6664,
+    "total_annotations": 6664,
+    "num_classes": 82,
+    "image_resolution": "640x640",
+    "annotation_formats": [
+      "YOLO v8 (.txt + classes.yaml)",
+      "COCO JSON"
+    ]
+  },
+  "split_counts": {
+    "train": {
+      "images": 6032,
+      "labels": 6032
+    },
+    "val": {
+      "images": 433,
+      "labels": 433
+    },
+    "test": {
+      "images": 199,
+      "labels": 199
+    }
+  },
+  "generation_pipeline": [
+    "1. IEC 60617 symbol programmatic rendering (640\u00d7640 px)",
+    "2. Hand-drawn simulation (stroke jitter, width variation)",
+    "3. Background generation (plain/ruled/graph/blueprint)",
+    "4. Multi-symbol circuit scene composition (3-8 components)",
+    "5. Wire routing with orthogonal paths and junction dots",
+    "6. OCR label overlay (component values, handwritten simulation)",
+    "7. 14-strategy augmentation pipeline (blur/noise/perspective/elastic...)",
+    "8. Mosaic augmentation (YOLOv5/v8 style 4-image tiling)",
+    "9. YOLO v8 annotation export (.txt normalized bbox)",
+    "10. COCO JSON annotation export",
+    "11. SPICE netlist ground-truth generation (10 circuit templates)"
+  ],
+  "public_datasets_catalogued": {
+    "total": 11,
+    "images": 30475,
+    "priority_1_datasets": [
+      "JUHCCR-v1",
+      "CGHD",
+      "Digitize-HCD",
+      "CircuitVQA",
+      "Image2Net",
+      "KiCad Symbols"
+    ],
+    "download_scripts": "download_scripts/",
+    "registry_json": "public_datasets/dataset_registry.json"
+  },
+  "spice_netlists": {
+    "total_circuits": 10,
+    "templates": [
+      "voltage_divider",
+      "led_current_limiting",
+      "bjt_switch",
+      "rc_low_pass_filter",
+      "motor_branch_circuit",
+      "transformer_power_supply",
+      "voltage_divider_5v_breaker",
+      "panel_distribution",
+      "opamp_inverting_amplifier",
+      "mosfet_high_side_switch"
+    ],
+    "formats": [
+      ".cir (SPICE)",
+      "_meta.json"
+    ]
+  },
+  "augmentation": {
+    "total_strategies": 14,
+    "strategies_catalog": "metadata/augmentation_catalog.json"
+  },
+  "phase_1_target": {
+    "target_training_images": 10000,
+    "current_synthetic": 6664,
+    "gap": 3336,
+    "gap_fill_plan": "Download public datasets (JUHCCR-v1 + CGHD + CircuitVQA = ~13,000 images)"
+  },
+  "next_phase": "Phase 2 \u2014 Vision AI (YOLO11 symbol detection training)"
+}

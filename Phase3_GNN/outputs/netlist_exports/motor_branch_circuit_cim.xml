@@ -1,0 +1,87 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rdf:RDF xmlns:cim="http://iec.ch/TC57/2013/CIM-schema-cim16#" xmlns:md="http://iec.ch/TC57/61970-552/ModelDescription/1#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:cim="http://iec.ch/TC57/2013/CIM-schema-cim16#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:md="http://iec.ch/TC57/61970-552/ModelDescription/1#">
+  <md:FullModel rdf:about="urn:uuid:circuit_1778991414">
+    <md:created>2026-05-17T04:16:54.268754</md:created>
+    <md:description>AI Circuit Tool — Phase 3 CIM/E Export</md:description>
+    <md:modelingAuthoritySet>AI_Circuit_Tool</md:modelingAuthoritySet>
+    <md:profile>http://iec.ch/TC57/61970-552/EquipmentCore/4</md:profile>
+  </md:FullModel>
+  <cim:VoltageLevel rdf:ID="VL_001">
+    <cim:IdentifiedObject.name>0.480kV Bus</cim:IdentifiedObject.name>
+    <cim:VoltageLevel.highVoltageLimit>504.0</cim:VoltageLevel.highVoltageLimit>
+    <cim:VoltageLevel.lowVoltageLimit>455.99999999999994</cim:VoltageLevel.lowVoltageLimit>
+  </cim:VoltageLevel>
+  <cim:ExternalNetworkInjection rdf:ID="EXT_0000">
+    <cim:IdentifiedObject.name>VOLTAGE_SOURCE_AC_1</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>voltage_source_ac</cim:IdentifiedObject.description>
+    <cim:Equipment.EquipmentContainer rdf:resource="#VL_001" />
+  </cim:ExternalNetworkInjection>
+  <cim:Breaker rdf:ID="BRE_0001">
+    <cim:IdentifiedObject.name>BREAKER_1</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>breaker</cim:IdentifiedObject.description>
+    <cim:Equipment.EquipmentContainer rdf:resource="#VL_001" />
+    <cim:Switch.ratedCurrent>28.921795677048458</cim:Switch.ratedCurrent>
+    <cim:ProtectedSwitch.breakingCapacity>578.4359135409692</cim:ProtectedSwitch.breakingCapacity>
+    <cim:Switch.open>false</cim:Switch.open>
+  </cim:Breaker>
+  <cim:Fuse rdf:ID="FUS_0002">
+    <cim:IdentifiedObject.name>FUSE_1</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>fuse</cim:IdentifiedObject.description>
+    <cim:Equipment.EquipmentContainer rdf:resource="#VL_001" />
+  </cim:Fuse>
+  <cim:Breaker rdf:ID="BRE_0003">
+    <cim:IdentifiedObject.name>CONTACTOR_2</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>contactor</cim:IdentifiedObject.description>
+    <cim:Equipment.EquipmentContainer rdf:resource="#VL_001" />
+    <cim:Switch.ratedCurrent>19.375374557482164</cim:Switch.ratedCurrent>
+    <cim:ProtectedSwitch.breakingCapacity>387.5074911496433</cim:ProtectedSwitch.breakingCapacity>
+    <cim:Switch.open>false</cim:Switch.open>
+  </cim:Breaker>
+  <cim:ProtectionEquipment rdf:ID="PRO_0004">
+    <cim:IdentifiedObject.name>OVERLOAD_RELAY_1</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>overload_relay</cim:IdentifiedObject.description>
+    <cim:Equipment.EquipmentContainer rdf:resource="#VL_001" />
+  </cim:ProtectionEquipment>
+  <cim:AsynchronousMachine rdf:ID="ASY_0005">
+    <cim:IdentifiedObject.name>MOTOR_AC_1</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>motor_ac</cim:IdentifiedObject.description>
+    <cim:Equipment.EquipmentContainer rdf:resource="#VL_001" />
+    <cim:AsynchronousMachine.ratedMechanicalPower>3308.8766756220944</cim:AsynchronousMachine.ratedMechanicalPower>
+    <cim:AsynchronousMachine.nominalFrequency>60</cim:AsynchronousMachine.nominalFrequency>
+    <cim:AsynchronousMachine.asynchronousMachineType>inductionMotor</cim:AsynchronousMachine.asynchronousMachineType>
+  </cim:AsynchronousMachine>
+  <cim:Ground rdf:ID="GRO_0006">
+    <cim:IdentifiedObject.name>GROUND_1</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>ground</cim:IdentifiedObject.description>
+    <cim:Equipment.EquipmentContainer rdf:resource="#VL_001" />
+    <cim:Ground.x>0</cim:Ground.x>
+  </cim:Ground>
+  <cim:Terminal rdf:ID="TRM_0000">
+    <cim:Terminal.sequenceNumber>1</cim:Terminal.sequenceNumber>
+    <cim:Terminal.ConductingEquipment rdf:resource="#EXT_0000" />
+  </cim:Terminal>
+  <cim:Terminal rdf:ID="TRM_0001">
+    <cim:Terminal.sequenceNumber>2</cim:Terminal.sequenceNumber>
+    <cim:Terminal.ConductingEquipment rdf:resource="#BRE_0001" />
+  </cim:Terminal>
+  <cim:Terminal rdf:ID="TRM_0002">
+    <cim:Terminal.sequenceNumber>3</cim:Terminal.sequenceNumber>
+    <cim:Terminal.ConductingEquipment rdf:resource="#FUS_0002" />
+  </cim:Terminal>
+  <cim:Terminal rdf:ID="TRM_0003">
+    <cim:Terminal.sequenceNumber>4</cim:Terminal.sequenceNumber>
+    <cim:Terminal.ConductingEquipment rdf:resource="#BRE_0003" />
+  </cim:Terminal>
+  <cim:Terminal rdf:ID="TRM_0004">
+    <cim:Terminal.sequenceNumber>5</cim:Terminal.sequenceNumber>
+    <cim:Terminal.ConductingEquipment rdf:resource="#PRO_0004" />
+  </cim:Terminal>
+  <cim:Terminal rdf:ID="TRM_0005">
+    <cim:Terminal.sequenceNumber>6</cim:Terminal.sequenceNumber>
+    <cim:Terminal.ConductingEquipment rdf:resource="#ASY_0005" />
+  </cim:Terminal>
+  <cim:Terminal rdf:ID="TRM_0006">
+    <cim:Terminal.sequenceNumber>7</cim:Terminal.sequenceNumber>
+    <cim:Terminal.ConductingEquipment rdf:resource="#GRO_0006" />
+  </cim:Terminal>
+</rdf:RDF>

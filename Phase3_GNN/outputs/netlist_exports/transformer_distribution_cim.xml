@@ -1,0 +1,79 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rdf:RDF xmlns:cim="http://iec.ch/TC57/2013/CIM-schema-cim16#" xmlns:md="http://iec.ch/TC57/61970-552/ModelDescription/1#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:cim="http://iec.ch/TC57/2013/CIM-schema-cim16#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:md="http://iec.ch/TC57/61970-552/ModelDescription/1#">
+  <md:FullModel rdf:about="urn:uuid:circuit_1778991414">
+    <md:created>2026-05-17T04:16:54.270726</md:created>
+    <md:description>AI Circuit Tool — Phase 3 CIM/E Export</md:description>
+    <md:modelingAuthoritySet>AI_Circuit_Tool</md:modelingAuthoritySet>
+    <md:profile>http://iec.ch/TC57/61970-552/EquipmentCore/4</md:profile>
+  </md:FullModel>
+  <cim:VoltageLevel rdf:ID="VL_001">
+    <cim:IdentifiedObject.name>0.480kV Bus</cim:IdentifiedObject.name>
+    <cim:VoltageLevel.highVoltageLimit>504.0</cim:VoltageLevel.highVoltageLimit>
+    <cim:VoltageLevel.lowVoltageLimit>455.99999999999994</cim:VoltageLevel.lowVoltageLimit>
+  </cim:VoltageLevel>
+  <cim:ExternalNetworkInjection rdf:ID="EXT_0000">
+    <cim:IdentifiedObject.name>VOLTAGE_SOURCE_AC_1</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>voltage_source_ac</cim:IdentifiedObject.description>
+    <cim:Equipment.EquipmentContainer rdf:resource="#VL_001" />
+  </cim:ExternalNetworkInjection>
+  <cim:Disconnector rdf:ID="DIS_0001">
+    <cim:IdentifiedObject.name>DISCONNECT_SWITCH_1</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>disconnect_switch</cim:IdentifiedObject.description>
+    <cim:Equipment.EquipmentContainer rdf:resource="#VL_001" />
+  </cim:Disconnector>
+  <cim:PowerTransformer rdf:ID="POW_0002">
+    <cim:IdentifiedObject.name>TRANSFORMER_DISTRIBUTION_1</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>transformer_distribution</cim:IdentifiedObject.description>
+    <cim:Equipment.EquipmentContainer rdf:resource="#VL_001" />
+    <cim:PowerTransformer.isPartOfGeneratorUnit>false</cim:PowerTransformer.isPartOfGeneratorUnit>
+  </cim:PowerTransformer>
+  <cim:PowerTransformerEnd rdf:ID="POW_0002_END1">
+    <cim:TransformerEnd.endNumber>1</cim:TransformerEnd.endNumber>
+    <cim:PowerTransformerEnd.ratedS>226452.08672220132</cim:PowerTransformerEnd.ratedS>
+    <cim:PowerTransformerEnd.ratedU>480.0</cim:PowerTransformerEnd.ratedU>
+  </cim:PowerTransformerEnd>
+  <cim:Breaker rdf:ID="BRE_0003">
+    <cim:IdentifiedObject.name>BREAKER_1</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>breaker</cim:IdentifiedObject.description>
+    <cim:Equipment.EquipmentContainer rdf:resource="#VL_001" />
+    <cim:Switch.ratedCurrent>326.95207086769557</cim:Switch.ratedCurrent>
+    <cim:ProtectedSwitch.breakingCapacity>6539.041417353911</cim:ProtectedSwitch.breakingCapacity>
+    <cim:Switch.open>false</cim:Switch.open>
+  </cim:Breaker>
+  <cim:BusbarSection rdf:ID="BUS_0004">
+    <cim:IdentifiedObject.name>BUSBAR_1</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>busbar</cim:IdentifiedObject.description>
+    <cim:Equipment.EquipmentContainer rdf:resource="#VL_001" />
+    <cim:BusbarSection.ipMax>393507.9807474948</cim:BusbarSection.ipMax>
+  </cim:BusbarSection>
+  <cim:Ground rdf:ID="GRO_0005">
+    <cim:IdentifiedObject.name>GROUND_1</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>ground</cim:IdentifiedObject.description>
+    <cim:Equipment.EquipmentContainer rdf:resource="#VL_001" />
+    <cim:Ground.x>0</cim:Ground.x>
+  </cim:Ground>
+  <cim:Terminal rdf:ID="TRM_0000">
+    <cim:Terminal.sequenceNumber>1</cim:Terminal.sequenceNumber>
+    <cim:Terminal.ConductingEquipment rdf:resource="#EXT_0000" />
+  </cim:Terminal>
+  <cim:Terminal rdf:ID="TRM_0001">
+    <cim:Terminal.sequenceNumber>2</cim:Terminal.sequenceNumber>
+    <cim:Terminal.ConductingEquipment rdf:resource="#DIS_0001" />
+  </cim:Terminal>
+  <cim:Terminal rdf:ID="TRM_0002">
+    <cim:Terminal.sequenceNumber>3</cim:Terminal.sequenceNumber>
+    <cim:Terminal.ConductingEquipment rdf:resource="#POW_0002" />
+  </cim:Terminal>
+  <cim:Terminal rdf:ID="TRM_0003">
+    <cim:Terminal.sequenceNumber>4</cim:Terminal.sequenceNumber>
+    <cim:Terminal.ConductingEquipment rdf:resource="#BRE_0003" />
+  </cim:Terminal>
+  <cim:Terminal rdf:ID="TRM_0004">
+    <cim:Terminal.sequenceNumber>5</cim:Terminal.sequenceNumber>
+    <cim:Terminal.ConductingEquipment rdf:resource="#BUS_0004" />
+  </cim:Terminal>
+  <cim:Terminal rdf:ID="TRM_0005">
+    <cim:Terminal.sequenceNumber>6</cim:Terminal.sequenceNumber>
+    <cim:Terminal.ConductingEquipment rdf:resource="#GRO_0005" />
+  </cim:Terminal>
+</rdf:RDF>

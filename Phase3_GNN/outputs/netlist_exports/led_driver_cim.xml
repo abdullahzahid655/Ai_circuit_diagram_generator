@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rdf:RDF xmlns:cim="http://iec.ch/TC57/2013/CIM-schema-cim16#" xmlns:md="http://iec.ch/TC57/61970-552/ModelDescription/1#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:cim="http://iec.ch/TC57/2013/CIM-schema-cim16#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:md="http://iec.ch/TC57/61970-552/ModelDescription/1#">
+  <md:FullModel rdf:about="urn:uuid:circuit_1778991414">
+    <md:created>2026-05-17T04:16:54.266936</md:created>
+    <md:description>AI Circuit Tool — Phase 3 CIM/E Export</md:description>
+    <md:modelingAuthoritySet>AI_Circuit_Tool</md:modelingAuthoritySet>
+    <md:profile>http://iec.ch/TC57/61970-552/EquipmentCore/4</md:profile>
+  </md:FullModel>
+  <cim:VoltageLevel rdf:ID="VL_001">
+    <cim:IdentifiedObject.name>0.480kV Bus</cim:IdentifiedObject.name>
+    <cim:VoltageLevel.highVoltageLimit>504.0</cim:VoltageLevel.highVoltageLimit>
+    <cim:VoltageLevel.lowVoltageLimit>455.99999999999994</cim:VoltageLevel.lowVoltageLimit>
+  </cim:VoltageLevel>
+  <cim:Ground rdf:ID="GRO_0003">
+    <cim:IdentifiedObject.name>GROUND_1</cim:IdentifiedObject.name>
+    <cim:IdentifiedObject.description>ground</cim:IdentifiedObject.description>
+    <cim:Equipment.EquipmentContainer rdf:resource="#VL_001" />
+    <cim:Ground.x>0</cim:Ground.x>
+  </cim:Ground>
+</rdf:RDF>

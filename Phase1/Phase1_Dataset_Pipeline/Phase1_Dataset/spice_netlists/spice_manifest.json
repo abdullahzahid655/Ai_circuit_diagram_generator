@@ -1,0 +1,65 @@
+{
+  "total": 10,
+  "circuits": [
+    {
+      "name": "voltage_divider",
+      "spice": "voltage_divider.cir",
+      "meta": "voltage_divider_meta.json",
+      "domain": "electronics"
+    },
+    {
+      "name": "led_current_limiting",
+      "spice": "led_current_limiting.cir",
+      "meta": "led_current_limiting_meta.json",
+      "domain": "electronics"
+    },
+    {
+      "name": "bjt_switch",
+      "spice": "bjt_switch.cir",
+      "meta": "bjt_switch_meta.json",
+      "domain": "electronics"
+    },
+    {
+      "name": "rc_low_pass_filter",
+      "spice": "rc_low_pass_filter.cir",
+      "meta": "rc_low_pass_filter_meta.json",
+      "domain": "electronics"
+    },
+    {
+      "name": "motor_branch_circuit",
+      "spice": "motor_branch_circuit.cir",
+      "meta": "motor_branch_circuit_meta.json",
+      "domain": "power"
+    },
+    {
+      "name": "transformer_power_supply",
+      "spice": "transformer_power_supply.cir",
+      "meta": "transformer_power_supply_meta.json",
+      "domain": "electronics"
+    },
+    {
+      "name": "voltage_divider_5v_breaker",
+      "spice": "voltage_divider_5v_breaker.cir",
+      "meta": "voltage_divider_5v_breaker_meta.json",
+      "domain": "electronics"
+    },
+    {
+      "name": "panel_distribution",
+      "spice": "panel_distribution.cir",
+      "meta": "panel_distribution_meta.json",
+      "domain": "power"
+    },
+    {
+      "name": "opamp_inverting_amplifier",
+      "spice": "opamp_inverting_amplifier.cir",
+      "meta": "opamp_inverting_amplifier_meta.json",
+      "domain": "electronics"
+    },
+    {
+      "name": "mosfet_high_side_switch",
+      "spice": "mosfet_high_side_switch.cir",
+      "meta": "mosfet_high_side_switch_meta.json",
+      "domain": "electronics"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+backbone: swin_base_patch4_window7_224
+pretrained: imagenet22k
+fpn_out_channels: 256
+imgsz: 1024
+batch: 4
+device: 0,1

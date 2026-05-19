@@ -1,0 +1,232 @@
+{
+  "schema_version": "1.0",
+  "generated_by": "AI Circuit Tool \u2014 Phase 3 GNN Netlist Exporter",
+  "generated_at": "2026-05-17T04:16:54.269945",
+  "id": "circuit_1778991414",
+  "name": "transformer_distribution",
+  "domain": "POWER",
+  "supply_voltage": null,
+  "supply_type": "AC_1PH",
+  "frequency": 60.0,
+  "standards": [
+    "IEC60617",
+    "NEC2023"
+  ],
+  "nets": [
+    {
+      "net_id": "MV_BUS",
+      "voltage": null,
+      "type": "POWER"
+    },
+    {
+      "net_id": "MV_DISC",
+      "voltage": null,
+      "type": "SIGNAL"
+    },
+    {
+      "net_id": "LV_SEC",
+      "voltage": null,
+      "type": "SIGNAL"
+    },
+    {
+      "net_id": "MAIN_BRK",
+      "voltage": null,
+      "type": "SIGNAL"
+    },
+    {
+      "net_id": "LV_BUS",
+      "voltage": null,
+      "type": "SIGNAL"
+    },
+    {
+      "net_id": "GND",
+      "voltage": 0.0,
+      "type": "GROUND"
+    }
+  ],
+  "components": [
+    {
+      "id": 0,
+      "type": "VOLTAGE_SOURCE_AC",
+      "domain": "POWER",
+      "iec_symbol": "IEC60617-VO",
+      "parameters": {
+        "value": 13021.56618027515,
+        "unit": "V",
+        "voltage": 0.0,
+        "current": null,
+        "power": null,
+        "tolerance": 5.0
+      },
+      "net_id": "MV_BUS",
+      "sizing_status": "CALCULATED",
+      "sizing_notes": "",
+      "standard_ref": "",
+      "violations": []
+    },
+    {
+      "id": 1,
+      "type": "DISCONNECT_SWITCH",
+      "domain": "POWER",
+      "iec_symbol": "IEC60617-DI",
+      "parameters": {
+        "value": 93.75822889915885,
+        "unit": "A",
+        "voltage": 0.0,
+        "current": null,
+        "power": null,
+        "tolerance": 5.0
+      },
+      "net_id": "MV_DISC",
+      "sizing_status": "CALCULATED",
+      "sizing_notes": "",
+      "standard_ref": "",
+      "violations": []
+    },
+    {
+      "id": 2,
+      "type": "TRANSFORMER_DISTRIBUTION",
+      "domain": "POWER",
+      "iec_symbol": "IEC60617-TR",
+      "parameters": {
+        "value": 226.45208672220133,
+        "unit": "kVA",
+        "voltage": 0.0,
+        "current": null,
+        "power": null,
+        "tolerance": 5.0
+      },
+      "net_id": "LV_SEC",
+      "sizing_status": "CALCULATED",
+      "sizing_notes": "",
+      "standard_ref": "",
+      "violations": []
+    },
+    {
+      "id": 3,
+      "type": "BREAKER",
+      "domain": "POWER",
+      "iec_symbol": "IEC60617-BR",
+      "parameters": {
+        "value": 326.95207086769557,
+        "unit": "A",
+        "voltage": 0.0,
+        "current": null,
+        "power": null,
+        "tolerance": 5.0
+      },
+      "net_id": "MAIN_BRK",
+      "sizing_status": "VERIFIED",
+      "sizing_notes": "NEC CB-001: I_brk\u22651.25\u00d7I_load \u2192 450.0A",
+      "standard_ref": "NEC 210.20(A)",
+      "violations": []
+    },
+    {
+      "id": 4,
+      "type": "BUSBAR",
+      "domain": "POWER",
+      "iec_symbol": "IEC60617-BU",
+      "parameters": {
+        "value": 393.5079807474948,
+        "unit": "A",
+        "voltage": 0.0,
+        "current": null,
+        "power": null,
+        "tolerance": 5.0
+      },
+      "net_id": "LV_BUS",
+      "sizing_status": "CALCULATED",
+      "sizing_notes": "",
+      "standard_ref": "",
+      "violations": []
+    },
+    {
+      "id": 5,
+      "type": "GROUND",
+      "domain": "POWER",
+      "iec_symbol": "IEC60617-GR",
+      "parameters": {
+        "value": 0.0,
+        "unit": "V",
+        "voltage": 0.0,
+        "current": null,
+        "power": null,
+        "tolerance": 5.0
+      },
+      "net_id": "GND",
+      "sizing_status": "CALCULATED",
+      "sizing_notes": "",
+      "standard_ref": "",
+      "violations": []
+    }
+  ],
+  "connections": [
+    {
+      "net_id": "NET_000",
+      "from_component": 0,
+      "from_port": "pin1",
+      "to_component": 1,
+      "to_port": "pin2",
+      "wire_gauge": null,
+      "wire_length_m": 0.0
+    },
+    {
+      "net_id": "NET_001",
+      "from_component": 1,
+      "from_port": "pin1",
+      "to_component": 2,
+      "to_port": "pin2",
+      "wire_gauge": null,
+      "wire_length_m": 0.0
+    },
+    {
+      "net_id": "NET_002",
+      "from_component": 2,
+      "from_port": "pin1",
+      "to_component": 3,
+      "to_port": "pin2",
+      "wire_gauge": null,
+      "wire_length_m": 0.0
+    },
+    {
+      "net_id": "NET_003",
+      "from_component": 3,
+      "from_port": "pin1",
+      "to_component": 4,
+      "to_port": "pin2",
+      "wire_gauge": null,
+      "wire_length_m": 0.0
+    },
+    {
+      "net_id": "NET_004",
+      "from_component": 4,
+      "from_port": "pin1",
+      "to_component": 5,
+      "to_port": "pin2",
+      "wire_gauge": null,
+      "wire_length_m": 0.0
+    },
+    {
+      "net_id": "NET_005",
+      "from_component": 5,
+      "from_port": "pin1",
+      "to_component": 0,
+      "to_port": "pin2",
+      "wire_gauge": null,
+      "wire_length_m": 0.0
+    }
+  ],
+  "validation": {
+    "kvl_passed": true,
+    "kcl_passed": true,
+    "erc_passed": true,
+    "violations": [],
+    "warnings": [],
+    "timestamp": "2026-05-17T04:16:54.269953"
+  },
+  "phase3_metadata": {
+    "num_nodes": 6,
+    "num_connections": 12,
+    "gnn_model_used": "GAT_baseline \u2192 GNN_ACLP_upgrade"
+  }
+}

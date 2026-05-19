@@ -1,0 +1,79 @@
+{
+  "total_strategies": 14,
+  "strategies": {
+    "S01_gaussian_blur": {
+      "fn": "gaussian_blur",
+      "weight": 1.0,
+      "description": "Simulate camera defocus / scan blur"
+    },
+    "S02_motion_blur": {
+      "fn": "motion_blur",
+      "weight": 0.5,
+      "description": "Camera motion during photograph"
+    },
+    "S03_gaussian_noise": {
+      "fn": "add_noise",
+      "weight": 1.0,
+      "description": "Sensor / scan noise simulation"
+    },
+    "S04_salt_pepper": {
+      "fn": "salt_pepper",
+      "weight": 0.5,
+      "description": "Scanner dust and dirt artifacts"
+    },
+    "S05_brightness": {
+      "fn": "brightness",
+      "weight": 1.0,
+      "description": "Lighting variation in photographs"
+    },
+    "S06_contrast": {
+      "fn": "contrast",
+      "weight": 1.0,
+      "description": "Scan quality contrast variation"
+    },
+    "S07_sharpness": {
+      "fn": "sharpness",
+      "weight": 0.8,
+      "description": "Edge definition variation"
+    },
+    "S08_perspective": {
+      "fn": "perspective_transform",
+      "weight": 0.7,
+      "description": "Non-perpendicular camera angle"
+    },
+    "S09_crop_pad": {
+      "fn": "random_crop_pad",
+      "weight": 0.6,
+      "description": "Partial symbol visibility"
+    },
+    "S10_elastic": {
+      "fn": "elastic_distortion",
+      "weight": 0.4,
+      "description": "Paper warping in scanned documents"
+    },
+    "S11_color_jitter": {
+      "fn": "color_jitter",
+      "weight": 0.6,
+      "description": "Different pen/pencil color simulation"
+    },
+    "S12_rotation_90": {
+      "fn": null,
+      "weight": 0.8,
+      "description": "90/180/270 degree rotation"
+    },
+    "S13_mosaic": {
+      "fn": null,
+      "weight": 0.5,
+      "description": "YOLOv5/v8-style 4-image mosaic tiling"
+    },
+    "S14_copy_paste": {
+      "fn": null,
+      "weight": 0.3,
+      "description": "Rare symbol injection into scenes"
+    }
+  },
+  "augmentation_pass_results": {
+    "split": "train",
+    "new_images_generated": 4374
+  }
+}

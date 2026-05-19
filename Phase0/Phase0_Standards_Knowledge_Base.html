@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="description" content="Phase 0: Electrical Engineering Standards and Domain Knowledge Base for AI Circuit One-Line Diagram Generator"/>
+<meta name="ai-context" content="Electrical engineering knowledge base: IEC standards, NEC rules, component sizing formulas, circuit design rules, AWG tables, E-series resistor values"/>
+<meta name="phase" content="Phase 0: Standards Mastery and Domain Knowledge"/>
+<meta name="project" content="AI Circuit One-Line Diagram Generator"/>
+<meta name="version" content="1.0"/>
+<title>Phase 0 — Standards Mastery & Domain Knowledge | AI Circuit Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#060B12;--bg2:#0A1929;--bg3:#0F2035;--bg4:#071520;
+  --elec:#00D4FF;--amber:#F5A623;--green:#00C876;--red:#E84040;--purple:#9B59F7;
+  --dim:#1E3A5C;--text:#C8DFF0;--text-dim:#5A7A9A;--border:#1A3A5C;--border2:#0D2137;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:15px;line-height:1.7;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.025) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0;}
+.page-wrap{display:grid;grid-template-columns:270px 1fr;min-height:100vh;position:relative;z-index:1;}
+nav{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--bg2);border-right:1px solid var(--border);padding:0;}
+nav::-webkit-scrollbar{width:3px;}nav::-webkit-scrollbar-thumb{background:var(--dim);}
+.nav-header{padding:18px 16px 12px;border-bottom:1px solid var(--border);background:var(--bg4);}
+.nav-badge{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--elec);display:block;margin-bottom:5px;}
+.nav-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:#fff;line-height:1.3;}
+.nav-sub{font-size:10px;color:var(--text-dim);font-family:'JetBrains Mono',monospace;margin-top:3px;}
+.nav-sep{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--text-dim);padding:10px 16px 3px;text-transform:uppercase;}
+nav a{display:block;padding:6px 16px;font-size:12px;font-weight:500;color:var(--text-dim);text-decoration:none;border-left:2px solid transparent;transition:all 0.2s;}
+nav a:hover,nav a.active{color:var(--elec);border-left-color:var(--elec);background:rgba(0,212,255,0.05);}
+nav a .nn{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--amber);display:block;margin-bottom:1px;}
+.search-wrap{padding:10px 14px;border-bottom:1px solid var(--border);}
+.search-input{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:6px 10px;font-family:'JetBrains Mono',monospace;font-size:11px;outline:none;}
+.search-input:focus{border-color:var(--elec);}
+.search-input::placeholder{color:var(--text-dim);}
+main{padding:0 0 80px;overflow-x:hidden;}
+.hero{padding:56px 48px 44px;background:linear-gradient(180deg,var(--bg4) 0%,transparent 100%);border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;right:-80px;top:-80px;width:380px;height:380px;background:radial-gradient(circle,rgba(0,212,255,0.05) 0%,transparent 70%);pointer-events:none;}
+.phase-badge{display:inline-flex;align-items:center;gap:10px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--elec);border:1px solid rgba(0,212,255,0.3);padding:5px 14px;margin-bottom:18px;background:rgba(0,212,255,0.05);}
+.hero h1{font-family:'Syne',sans-serif;font-size:clamp(26px,4vw,44px);font-weight:800;line-height:1.1;color:#fff;margin-bottom:12px;}
+.hero h1 span{color:var(--elec);}
+.hero-desc{font-size:14px;color:var(--text-dim);max-width:680px;margin-bottom:22px;line-height:1.8;}
+.hero-tags{display:flex;flex-wrap:wrap;gap:7px;}
+.tag{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;padding:3px 9px;border:1px solid;}
+.tag.blue{color:var(--elec);border-color:rgba(0,212,255,0.3);background:rgba(0,212,255,0.05);}
+.tag.amber{color:var(--amber);border-color:rgba(245,166,35,0.3);background:rgba(245,166,35,0.05);}
+.tag.green{color:var(--green);border-color:rgba(0,200,118,0.3);background:rgba(0,200,118,0.05);}
+.tag.red{color:var(--red);border-color:rgba(232,64,64,0.3);background:rgba(232,64,64,0.05);}
+.content{padding:0 48px;}
+section{padding:38px 0;border-bottom:1px solid var(--border2);}
+section:last-child{border-bottom:none;}
+h2{font-family:'Syne',sans-serif;font-size:21px;font-weight:800;color:var(--elec);margin-bottom:6px;display:flex;align-items:center;gap:12px;}
+h2::before{content:'';display:inline-block;width:4px;height:22px;background:var(--elec);flex-shrink:0;}
+.sid{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--text-dim);margin-bottom:14px;}
+h3{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--amber);margin:22px 0 9px;padding-left:12px;border-left:3px solid var(--amber);}
+h4{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--green);margin:14px 0 7px;letter-spacing:1px;}
+p{color:var(--text-dim);line-height:1.8;margin-bottom:11px;font-size:14px;}
+strong{color:var(--text);}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead th{background:var(--bg3);padding:9px 13px;text-align:left;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--elec);border-bottom:1px solid var(--elec);white-space:nowrap;}
+tbody tr{border-bottom:1px solid var(--border2);transition:background 0.15s;}
+tbody tr:hover{background:rgba(0,212,255,0.03);}
+tbody tr:nth-child(even){background:rgba(255,255,255,0.01);}
+td{padding:8px 13px;vertical-align:top;color:var(--text);line-height:1.5;font-size:13px;}
+td:first-child{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--amber);white-space:nowrap;}
+td.c{text-align:center;}
+.p1{color:var(--red);font-weight:700;font-family:'JetBrains Mono',monospace;font-size:11px;}
+.p2{color:var(--amber);font-weight:700;font-family:'JetBrains Mono',monospace;font-size:11px;}
+.p3{color:var(--green);font-weight:700;font-family:'JetBrains Mono',monospace;font-size:11px;}
+.fcard{background:var(--bg2);border:1px solid var(--border);border-left:4px solid var(--amber);padding:15px 18px;margin:11px 0;}
+.fcard .fn{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--text-dim);margin-bottom:7px;}
+.fcard .feq{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--amber);margin-bottom:7px;line-height:1.6;}
+.fcard .fd{font-size:13px;color:var(--text-dim);line-height:1.6;margin:0;}
+pre,code{font-family:'JetBrains Mono',monospace;font-size:12px;}
+pre{background:#020810;border:1px solid rgba(0,212,255,0.15);padding:18px;overflow-x:auto;color:#7EC8E3;margin:14px 0;line-height:1.7;position:relative;}
+code{background:rgba(0,212,255,0.08);color:var(--elec);padding:1px 5px;font-size:11px;}
+.cm{color:#3D5A70;}
+.kw{color:var(--amber);}
+.st{color:var(--green);}
+.tp{color:var(--purple);}
+.alert{padding:13px 17px;margin:14px 0;border-left:4px solid;font-size:13px;line-height:1.6;}
+.alert strong{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;display:block;margin-bottom:3px;}
+.alert.cr{border-color:var(--red);background:rgba(232,64,64,0.07);color:#FFA0A0;}
+.alert.info{border-color:var(--elec);background:rgba(0,212,255,0.05);color:#9EDEFF;}
+.alert.tip{border-color:var(--green);background:rgba(0,200,118,0.05);color:#90FFCC;}
+.alert.warn{border-color:var(--amber);background:rgba(245,166,35,0.05);color:#FFD080;}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin:14px 0;}
+.rcard{background:var(--bg2);border:1px solid var(--border);padding:15px;}
+.rcard-hd{display:flex;align-items:center;gap:9px;margin-bottom:9px;}
+.rid{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--elec);background:rgba(0,212,255,0.1);padding:2px 7px;border:1px solid rgba(0,212,255,0.2);}
+.rpri{font-family:'JetBrains Mono',monospace;font-size:9px;padding:2px 6px;font-weight:700;}
+.rpri.p1{background:rgba(232,64,64,0.15);color:var(--red);}
+.rpri.p2{background:rgba(245,166,35,0.15);color:var(--amber);}
+.rpri.p3{background:rgba(0,200,118,0.15);color:var(--green);}
+.rname{font-weight:600;font-size:13px;color:#fff;flex:1;}
+.rform{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--amber);background:#020810;padding:5px 9px;margin:7px 0;border:1px solid rgba(245,166,35,0.15);}
+.rstd{font-size:11px;color:var(--text-dim);font-family:'JetBrains Mono',monospace;}
+.rdesc{font-size:12px;color:var(--text-dim);line-height:1.5;margin:5px 0;}
+.vgrid{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0;}
+.vchip{font-family:'JetBrains Mono',monospace;font-size:11px;padding:3px 9px;background:var(--bg3);border:1px solid var(--border);color:var(--amber);}
+.vchip.std{color:var(--green);}
+.schema-wrap{background:#020810;border:1px solid rgba(0,212,255,0.15);margin:14px 0;}
+.schema-hd{background:var(--bg3);padding:7px 15px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--elec);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+.schema-hd::before{content:'{ }';color:var(--amber);font-size:13px;}
+.schema-body{padding:16px;overflow-x:auto;}
+.schema-body pre{background:transparent;border:none;margin:0;padding:0;}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:11px;margin:14px 0;}
+.pitem{background:var(--bg2);border:1px solid var(--border);padding:13px;display:flex;align-items:flex-start;gap:9px;}
+.picon{font-size:18px;flex-shrink:0;margin-top:2px;}
+.pname{font-weight:600;font-size:13px;color:#fff;margin-bottom:3px;}
+.pdesc{font-size:11px;color:var(--text-dim);line-height:1.4;}
+.pstat{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1px;padding:2px 7px;margin-top:7px;display:inline-block;}
+.pstat.done{background:rgba(0,200,118,0.15);color:var(--green);}
+.pstat.partial{background:rgba(245,166,35,0.15);color:var(--amber);}
+.pstat.todo{background:rgba(232,64,64,0.15);color:var(--red);}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:6px 0;}
+@media(max-width:900px){.page-wrap{grid-template-columns:1fr;}nav{position:relative;height:auto;}.hero{padding:28px 20px;}.content{padding:0 20px;}}
+</style>
+</head>
+<body>
+<div class="page-wrap">
+<nav id="main-nav">
+  <div class="nav-header">
+    <span class="nav-badge">PHASE 0 // v1.0</span>
+    <div class="nav-title">Standards Mastery<br/>&amp; Domain Knowledge</div>
+    <div class="nav-sub">AI Circuit One-Line Diagram Generator</div>
+  </div>
+  <div class="search-wrap">
+    <input class="search-input" type="text" placeholder="Filter sections..." id="ns" autocomplete="off"/>
+  </div>
+  <div class="nav-sep">Overview</div>
+  <a href="#hero"><span class="nn">—</span>Introduction &amp; Scope</a>
+  <div class="nav-sep">Standards</div>
+  <a href="#s1"><span class="nn">01</span>Standards Catalog (12 standards)</a>
+  <div class="nav-sep">Theory</div>
+  <a href="#s2"><span class="nn">02</span>Electrical Fundamentals</a>
+  <a href="#s2-1" style="padding-left:26px">— Fundamental Laws (7)</a>
+  <a href="#s2-2" style="padding-left:26px">— AC Circuit Theory</a>
+  <a href="#s2-3" style="padding-left:26px">— Three-Phase Systems</a>
+  <div class="nav-sep">Components</div>
+  <a href="#s3"><span class="nn">03</span>Component Classification</a>
+  <a href="#s3-1" style="padding-left:26px">— Passive (R, L, C, T)</a>
+  <a href="#s3-2" style="padding-left:26px">— Active &amp; Semiconductors</a>
+  <a href="#s3-3" style="padding-left:26px">— Protection &amp; Industrial</a>
+  <div class="nav-sep">Design Rules</div>
+  <a href="#s4"><span class="nn">04</span>Sizing Rules &amp; Formulas</a>
+  <a href="#s4-1" style="padding-left:26px">— Resistor Rules (R-001–R-006)</a>
+  <a href="#s4-2" style="padding-left:26px">— Capacitor Rules (C-001–C-005)</a>
+  <a href="#s4-3" style="padding-left:26px">— Breaker Sizing NEC/IEC</a>
+  <a href="#s4-4" style="padding-left:26px">— Wire &amp; Cable NEC 310.16</a>
+  <a href="#s4-5" style="padding-left:26px">— Transformer Rules</a>
+  <div class="nav-sep">Value Tables</div>
+  <a href="#s5"><span class="nn">05</span>Standard Component Values</a>
+  <a href="#s5-1" style="padding-left:26px">— E12 Series</a>
+  <a href="#s5-2" style="padding-left:26px">— E24 Series (AI Default)</a>
+  <a href="#s5-3" style="padding-left:26px">— E96 Series</a>
+  <a href="#s5-4" style="padding-left:26px">— AWG / mm² Cross-Ref</a>
+  <a href="#s5-5" style="padding-left:26px">— Standard Breaker Ratings</a>
+  <div class="nav-sep">Conventions</div>
+  <a href="#s6"><span class="nn">06</span>One-Line Diagram Conventions</a>
+  <div class="nav-sep">AI / LLM</div>
+  <a href="#s7"><span class="nn">07</span>Domain Ontology (JSON Schemas)</a>
+  <a href="#s7-1" style="padding-left:26px">— Component Schema</a>
+  <a href="#s7-2" style="padding-left:26px">— Rule Schema</a>
+  <a href="#s7-3" style="padding-left:26px">— Circuit / Netlist Schema</a>
+  <div class="nav-sep">Rules Engine</div>
+  <a href="#s8"><span class="nn">08</span>Rules Database (60+ rules)</a>
+  <div class="nav-sep">LLM Prompts</div>
+  <a href="#s9"><span class="nn">09</span>Prompt Templates &amp; CoT</a>
+  <div class="nav-sep">Status</div>
+  <a href="#s10"><span class="nn">10</span>Deliverables Checklist</a>
+  <a href="#sg"><span class="nn">A</span>Glossary</a>
+</nav>
+<main>
+
+<!-- HERO -->
+<div class="hero" id="hero">
+  <div class="phase-badge">⚡ PHASE 0 — FOUNDATION</div>
+  <h1>Standards Mastery &amp;<br/><span>Domain Knowledge</span></h1>
+  <p class="hero-desc">Complete engineering knowledge base for the AI Circuit One-Line Diagram Generator. Encodes all electrical standards, design rules, component taxonomies, sizing formulas, constraint logic, and JSON schemas. Structured for human engineers and AI/LLM retrieval.</p>
+  <div class="hero-tags">
+    <span class="tag blue">IEC 60617:2026</span><span class="tag blue">IEEE Std 315</span>
+    <span class="tag amber">NFPA 70 / NEC 2023</span><span class="tag amber">IEC 60364</span>
+    <span class="tag blue">IEC 60947</span><span class="tag green">IEC 60063 E-Series</span>
+    <span class="tag blue">IEC 61346</span><span class="tag blue">IPC-2221</span>
+    <span class="tag red">60+ Rules Encoded</span><span class="tag green">AI/LLM Ready</span>
+    <span class="tag amber">Power + Electronics Hybrid</span>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- S1: STANDARDS -->
+<section id="s1">
+<div class="sid">SECTION 01 // STANDARDS CATALOG</div>
+<h2>Applicable Standards Catalog</h2>
+<p>Every rule in this document is anchored to at least one standard below. The AI rules engine cites standard references in all outputs so generated diagrams are traceable and auditable by qualified engineers.</p>
+<div class="tbl"><table>
+<thead><tr><th>STANDARD</th><th>TITLE</th><th>SCOPE</th><th>AI RELEVANCE</th><th>DOM</th></tr></thead>
+<tbody>
+<tr><td>IEC 60617:2026</td><td>Graphical Symbols for Diagrams</td><td>1,900+ symbols for all electrotechnical diagrams</td><td>Symbol library — ALL component SVG definitions for renderer</td><td class="c"><span class="tag blue">BOTH</span></td></tr>
+<tr><td>IEEE Std 315</td><td>Graphic Symbols for Electrical/Electronics Diagrams</td><td>North American standard; companion to IEC 60617</td><td>ANSI symbol fallback; North American deployment mode</td><td class="c"><span class="tag blue">BOTH</span></td></tr>
+<tr><td>NFPA 70 / NEC 2023</td><td>National Electrical Code</td><td>USA: wiring, breaker sizing, conductor ampacity, grounding</td><td>ALL breaker, wire, panel sizing rules — legally required in USA</td><td class="c"><span class="tag amber">POWER</span></td></tr>
+<tr><td>IEC 60364</td><td>Electrical Installations of Buildings</td><td>International LV installation design and protection</td><td>International sizing; protection coordination; SELV rules</td><td class="c"><span class="tag amber">POWER</span></td></tr>
+<tr><td>IEC 60947</td><td>Low-Voltage Switchgear and Controlgear</td><td>Breakers, contactors, motor starters, fuses ratings</td><td>Component ratings; kA interrupting capacity selection rules</td><td class="c"><span class="tag amber">POWER</span></td></tr>
+<tr><td>IEC 61346</td><td>Industrial Systems — Structuring Principles</td><td>Reference designation system for all components</td><td>Auto-labeling: R1, C3, CB2, T1, U5 designation logic</td><td class="c"><span class="tag blue">BOTH</span></td></tr>
+<tr><td>IEC 60063:2015</td><td>Preferred Numbers for R, C, L, Zener</td><td>E3/E6/E12/E24/E96/E192 standard value series</td><td>Value snapping: calculated → nearest standard E24/E96 value</td><td class="c"><span class="tag green">ELEC</span></td></tr>
+<tr><td>IEC 60909</td><td>Short-Circuit Currents in 3-Phase AC Systems</td><td>Fault current calculation methods (symmetrical/asymmetrical)</td><td>Breaker kA interrupt rating selection rules</td><td class="c"><span class="tag amber">POWER</span></td></tr>
+<tr><td>IEEE 1584-2018</td><td>Arc Flash Hazard Calculations</td><td>Arc flash boundary, incident energy, PPE category</td><td>Safety zone annotations on generated power one-line diagrams</td><td class="c"><span class="tag amber">POWER</span></td></tr>
+<tr><td>IEC 60228</td><td>Conductors of Insulated Cables</td><td>Wire cross-section standardization in mm² (metric system)</td><td>IEC/EU metric wire sizes as alternative to AWG system</td><td class="c"><span class="tag amber">POWER</span></td></tr>
+<tr><td>MIL-STD-975</td><td>NASA Standard Electrical, Electronic Components</td><td>Component derating guidelines for reliability and lifespan</td><td>2× power derating rule enforced for all resistors and capacitors</td><td class="c"><span class="tag green">ELEC</span></td></tr>
+<tr><td>IPC-2221</td><td>Generic Standard on Printed Board Design</td><td>Trace width, via current capacity, clearance, creepage</td><td>PCB trace width and via current rules for electronics domain</td><td class="c"><span class="tag green">ELEC</span></td></tr>
+</tbody></table></div>
+</section>
+
+<!-- S2: FUNDAMENTALS -->
+<section id="s2">
+<div class="sid">SECTION 02 // ELECTRICAL THEORY</div>
+<h2>Electrical Domain Fundamentals</h2>
+<p>The mathematical laws from which ALL design rules derive. The AI rules engine uses these laws to verify circuit validity before rendering any diagram. KVL, KCL, and Power Law checks run on every generated circuit.</p>
+
+<h3 id="s2-1">2.1 Fundamental Laws</h3>
+<div class="rgrid">
+<div class="rcard">
+  <div class="rcard-hd"><span class="rid">OHM</span><span class="rname">Ohm's Law</span></div>
+  <div class="rform">V = I × R &nbsp;|&nbsp; I = V/R &nbsp;|&nbsp; R = V/I</div>
+  <p class="rdesc">Voltage across a resistive element equals current × resistance. Foundation of ALL component sizing. Used by rules R-001, R-002, R-004, CB-001, W-001 and all power calculations.</p>
+</div>
+<div class="rcard">
+  <div class="rcard-hd"><span class="rid">KVL</span><span class="rname">Kirchhoff's Voltage Law</span></div>
+  <div class="rform">Σ V_rises = Σ V_drops &nbsp;(any closed loop)</div>
+  <p class="rdesc">Algebraic sum of voltages around any closed loop = 0. AI uses KVL to: detect floating voltage nodes, verify source ratings match load chain, flag short-circuit loops.</p>
+</div>
+<div class="rcard">
+  <div class="rcard-hd"><span class="rid">KCL</span><span class="rname">Kirchhoff's Current Law</span></div>
+  <div class="rform">Σ I_in = Σ I_out &nbsp;(at any node)</div>
+  <p class="rdesc">Sum of currents into a node = sum leaving. AI uses KCL to: verify current balance, detect floating pins, flag current source conflicts at junctions.</p>
+</div>
+<div class="rcard">
+  <div class="rcard-hd"><span class="rid">PWR</span><span class="rname">Power Law</span></div>
+  <div class="rform">P = V × I = I² × R = V² / R &nbsp;[Watts]</div>
+  <p class="rdesc">Power dissipated or delivered. Critical for: resistor wattage selection (×2 derating), transformer kVA sizing, wire loss calculation, component P_rated verification (Rules R-002, S-006).</p>
+</div>
+<div class="rcard">
+  <div class="rcard-hd"><span class="rid">THEVENIN</span><span class="rname">Thevenin's Theorem</span></div>
+  <div class="rform">V_th = V_oc &nbsp;;&nbsp; R_th = V_oc / I_sc</div>
+  <p class="rdesc">Any linear two-terminal network = V_th in series with R_th. Used for circuit simplification, load analysis, and determining available fault current at any point.</p>
+</div>
+<div class="rcard">
+  <div class="rcard-hd"><span class="rid">NORTON</span><span class="rname">Norton's Theorem</span></div>
+  <div class="rform">I_n = I_sc &nbsp;;&nbsp; R_n = R_th</div>
+  <p class="rdesc">Dual of Thevenin: current source (I_n) in parallel with R_n. Used for parallel circuit analysis and verifying that parallel current sources are compatible.</p>
+</div>
+<div class="rcard">
+  <div class="rcard-hd"><span class="rid">SUPERPOS</span><span class="rname">Superposition Theorem</span></div>
+  <div class="rform">V_total = Σ (V from each source, others off)</div>
+  <p class="rdesc">In a linear circuit with multiple sources, total response = algebraic sum of individual responses. Used to verify no supply drives another backward, validate multi-supply circuits.</p>
+</div>
+</div>
+
+<h3 id="s2-2">2.2 AC Circuit Theory</h3>
+<div class="tbl"><table>
+<thead><tr><th>QUANTITY</th><th>FORMULA</th><th>UNITS</th><th>DESCRIPTION &amp; AI APPLICATION</th></tr></thead>
+<tbody>
+<tr><td>Impedance (Z)</td><td><code>Z = √(R² + (X_L − X_C)²)</code></td><td>Ω</td><td>Total opposition to AC; combines resistance and reactance. Used for AC load current calculation and transformer impedance analysis.</td></tr>
+<tr><td>Inductive Reactance</td><td><code>X_L = 2π × f × L</code></td><td>Ω</td><td>Opposition by inductors; increases with frequency. At 60Hz: X_L = 376.99×L. At 50Hz: X_L = 314.16×L.</td></tr>
+<tr><td>Capacitive Reactance</td><td><code>X_C = 1 / (2π × f × C)</code></td><td>Ω</td><td>Opposition by capacitors; decreases with frequency. Critical for RC filter cutoff and capacitor impedance validation.</td></tr>
+<tr><td>Resonant Frequency</td><td><code>f₀ = 1 / (2π × √(L × C))</code></td><td>Hz</td><td>Where X_L = X_C; used in filter design, resonance detection in power systems, LC tank circuits.</td></tr>
+<tr><td>Apparent Power</td><td><code>S = V × I &nbsp;[VA]</code></td><td>VA or kVA</td><td>Total power from source. Transformer kVA rating is based on S. S = √(P² + Q²).</td></tr>
+<tr><td>Real Power</td><td><code>P = V × I × cos(θ) &nbsp;[W]</code></td><td>W or kW</td><td>Actual work done. θ = phase angle between V and I. Used for energy billing and wire loss calculations.</td></tr>
+<tr><td>Reactive Power</td><td><code>Q = V × I × sin(θ) &nbsp;[VAR]</code></td><td>VAR</td><td>Energy stored and returned by L and C. Q = √(S² − P²). Used for power factor correction capacitor sizing.</td></tr>
+<tr><td>Power Factor</td><td><code>PF = P / S = cos(θ)</code></td><td>0 to 1</td><td>Efficiency ratio. 1.0 = pure resistive. 0.8 = typical industrial. Affects transformer and cable sizing.</td></tr>
+<tr><td>RMS Voltage</td><td><code>V_rms = V_peak / √2 = 0.707 × V_peak</code></td><td>V</td><td>Equivalent DC value. 120V AC RMS = 169.7V peak. Capacitor voltage rating must handle peak (Rule C-001).</td></tr>
+</tbody></table></div>
+
+<h3 id="s2-3">2.3 Three-Phase Power Systems</h3>
+<p>Three-phase systems are standard for all industrial power distribution. One-line diagrams represent all three phases with a <strong>single conductor line</strong>. The AI must apply three-phase math for all industrial sizing.</p>
+<div class="tbl"><table>
+<thead><tr><th>FORMULA</th><th>EXPRESSION</th><th>AI USAGE NOTES</th></tr></thead>
+<tbody>
+<tr><td>Line-to-Line Voltage (WYE)</td><td><code>V_LL = √3 × V_LN = 1.732 × V_LN</code></td><td>V_LN=120V→V_LL=208V; V_LN=277V→V_LL=480V; V_LN=347V→V_LL=600V</td></tr>
+<tr><td>3-Phase Real Power</td><td><code>P = √3 × V_LL × I_L × PF</code></td><td>PF typically 0.8–0.9 industrial. I_L = line current (size cables for this)</td></tr>
+<tr><td>3-Phase Apparent Power</td><td><code>S = √3 × V_LL × I_L &nbsp;[kVA]</code></td><td>Transformer sizing basis. kVA = P[kW] / PF</td></tr>
+<tr><td>Line Current from kW Load</td><td><code>I_L = (kW × 1000) / (√3 × V_LL × PF)</code></td><td>Use to determine cable and breaker size for 3-phase loads</td></tr>
+<tr><td>Delta Phase Current</td><td><code>I_phase = V_LL / Z; &nbsp;I_L = √3 × I_phase</code></td><td>Delta: each winding sees full line-to-line voltage</td></tr>
+<tr><td>WYE Phase Current</td><td><code>I_phase = I_L; &nbsp;V_phase = V_LL / √3</code></td><td>WYE: line current = phase current; phase voltage = V_LL / 1.732</td></tr>
+<tr><td>Transformer kVA (3-phase)</td><td><code>S = (√3 × V_LL × I_L) / 1000 &nbsp;[kVA]</code></td><td>Both primary and secondary must be checked; use higher of the two</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- S3: COMPONENTS -->
+<section id="s3">
+<div class="sid">SECTION 03 // COMPONENT TAXONOMY</div>
+<h2>Component Classification &amp; Properties</h2>
+<p>Complete taxonomy of all electrical/electronic components recognized by the AI system. Each component maps to an IEC 60617 symbol, a reference designator per IEC 61346, standard parameters, and a sizing rule trigger.</p>
+
+<h3 id="s3-1">3.1 Passive Components (R, L, C, T)</h3>
+<div class="tbl"><table>
+<thead><tr><th>COMPONENT</th><th>IEC 60617 REF</th><th>DESIG</th><th>KEY PARAMETERS</th><th>SIZING RULE TRIGGER</th></tr></thead>
+<tbody>
+<tr><td>Resistor (fixed)</td><td>IEC 60617-3: rectangle (IEC) / zigzag (ANSI)</td><td><code>R</code></td><td>R [Ω], P_rating [W], tolerance [%], TCR [ppm/°C]</td><td>V_across and I_through known → apply R-001 or R-002</td></tr>
+<tr><td>Potentiometer</td><td>IEC 60617-3: resistor + arrow wiper</td><td><code>RV</code></td><td>R_max [Ω], taper type, I_max [A], P_rating [W]</td><td>Wiper current must not exceed I_max; verify P_total</td></tr>
+<tr><td>Capacitor (ceramic)</td><td>IEC 60617-3: two parallel lines (non-polarized)</td><td><code>C</code></td><td>C [F], V_rated [V], dielectric (X7R/C0G/NP0), ESR [Ω]</td><td>V_rated ≥ 2× V_supply (Rule C-001); value from filter formula</td></tr>
+<tr><td>Capacitor (electrolytic)</td><td>IEC 60617-3: curved negative plate (polarized)</td><td><code>C</code></td><td>C [µF], V_rated [V], polarity required, ripple current [A]</td><td>V_rated ≥ 2×; polarity MANDATORY match (Rule C-003)</td></tr>
+<tr><td>Capacitor (tantalum)</td><td>IEC 60617-3: polarized cap symbol</td><td><code>C</code></td><td>C [µF], V_rated [V], ESR [Ω], leakage current</td><td>V_surge ≤ 50% V_rated (Rule C-005 — SAFETY CRITICAL)</td></tr>
+<tr><td>Inductor (air core)</td><td>IEC 60617-3: open coil arcs</td><td><code>L</code></td><td>L [H], I_rated [A], DCR [Ω], SRF [Hz], core sat</td><td>I_rated ≥ 1.5× peak operating current</td></tr>
+<tr><td>Inductor (ferrite core)</td><td>IEC 60617-3: coil + parallel core lines</td><td><code>L</code></td><td>L [H], I_sat [A], I_rated [A], core material, freq range</td><td>I_sat must exceed peak inductor current with margin</td></tr>
+<tr><td>Transformer (signal)</td><td>IEC 60617-6: two coils without core marks</td><td><code>T</code></td><td>V_pri/V_sec [V], turns ratio n, I_max, bandwidth [Hz]</td><td>n = V_pri/V_sec; verify impedance match to source/load</td></tr>
+<tr><td>Transformer (power)</td><td>IEC 60617-6: two coils with core lines</td><td><code>T</code></td><td>kVA, V_pri/V_sec, I_pri/I_sec, Z_sc% [%], winding config</td><td>kVA ≥ (ΣP_loads / PF) × 1.20 (Rule T-001)</td></tr>
+</tbody></table></div>
+
+<h3 id="s3-2">3.2 Active &amp; Semiconductor Components</h3>
+<div class="tbl"><table>
+<thead><tr><th>COMPONENT</th><th>REF</th><th>KEY PARAMETERS</th><th>CRITICAL DESIGN RULES</th></tr></thead>
+<tbody>
+<tr><td>Diode (rectifier)</td><td><code>D</code></td><td>V_f [V], I_f [A], V_rrm [V], I_fsm [A], t_rr [ns]</td><td>V_rated ≥ 2× peak reverse voltage; I_avg ≥ load current</td></tr>
+<tr><td>Zener Diode</td><td><code>DZ</code></td><td>V_z [V], P_z [W], I_z_min/max [mA], Z_z [Ω]</td><td>R_series = (V_sup − V_z) / (I_z + I_load_max); verify P_z</td></tr>
+<tr><td>LED</td><td><code>LED</code></td><td>V_f [1.8V red, 2.0G, 2.2B, 3.0–3.5W/UV], I_f [mA]</td><td>R_limit = (V_sup − V_f) / I_f (Rule R-001); P=I²R (Rule R-002)</td></tr>
+<tr><td>Schottky Diode</td><td><code>D</code></td><td>V_f [0.3–0.5V], V_rrm [V], I_f [A], C_j [pF]</td><td>Low V_f: use for reverse polarity protection; verify V_rrm</td></tr>
+<tr><td>BJT NPN/PNP</td><td><code>Q</code></td><td>β (h_FE), V_CE_sat [V], I_C_max [A], P_max [W], V_CEO</td><td>I_B = I_C / (β × 0.7); R_base = (V_B − 0.7) / I_B; verify P_max</td></tr>
+<tr><td>MOSFET N/P-Channel</td><td><code>Q</code></td><td>V_GS_th [V], R_DS_on [mΩ], I_D_max [A], V_DS_max, Q_g</td><td>V_GS_drive ≥ V_GS_th + 4V; I_D ≤ I_D_max; P_cond = I²×R_DS_on</td></tr>
+<tr><td>Op-Amp</td><td><code>U</code></td><td>GBW [Hz], V_OS [mV], I_bias [nA], V_CC range, SR [V/µs]</td><td>Closed-loop gain × frequency ≤ GBW; verify SR for AC signals</td></tr>
+<tr><td>LDO Voltage Regulator</td><td><code>U</code></td><td>V_out [V], I_out_max [A], V_dropout [V], PSRR [dB]</td><td>V_in ≥ V_out + V_dropout; I_out ≤ I_max × 0.8 (Rule S-007)</td></tr>
+<tr><td>MCU / Microcontroller</td><td><code>U</code></td><td>V_CC [V], I_CC [mA], I_IO [mA/pin], V_IL/V_IH logic levels</td><td>100nF X7R decoupling per VCC pin within 1mm (Rule PCB-002)</td></tr>
+<tr><td>Optocoupler</td><td><code>U</code></td><td>CTR [%], V_f [V], I_f [mA], V_CEO [V], BW [kHz]</td><td>I_LED = (V_sup − V_f) / R_LED; I_C = I_LED × CTR/100</td></tr>
+</tbody></table></div>
+
+<h3 id="s3-3">3.3 Protection &amp; Industrial Power Devices</h3>
+<div class="tbl"><table>
+<thead><tr><th>COMPONENT</th><th>REF</th><th>KEY PARAMETERS</th><th>AI SIZING RULE</th></tr></thead>
+<tbody>
+<tr><td>Circuit Breaker (MCB)</td><td><code>CB</code></td><td>I_n [A], V_n [V], I_cu [kA], trip class (B/C/D), poles</td><td>I_n ≥ 1.25×I_cont; I_cu ≥ I_sc_available (Rules CB-001, CB-005)</td></tr>
+<tr><td>Fuse</td><td><code>F</code></td><td>I_n [A], V_n [V], I²t [A²s], speed (gG/aM/ultrafast)</td><td>General: 125–150%×I_load; Motor: 150–200%×FLA</td></tr>
+<tr><td>Contactor</td><td><code>K</code></td><td>I_AC3 [A], V_coil [V], AC category (AC1/AC3), endurance</td><td>AC3 rating ≥ motor FLA; coil voltage must match control supply</td></tr>
+<tr><td>Thermal Overload Relay</td><td><code>F(OL)</code></td><td>I_set range [A], class (10/20/30), manual/auto reset</td><td>Set 100–115% motor nameplate FLA; class 10 standard motors (Rule M-002)</td></tr>
+<tr><td>GFCI / RCD</td><td><code>GFCI</code></td><td>I_Δn [30mA/300mA], I_n [A], t_trip [ms], type (A/AC)</td><td>30mA personnel; 300mA equipment; NEC 210.8 mandatory locations</td></tr>
+<tr><td>Surge Arrester / SPD</td><td><code>SA</code></td><td>V_mc [V], I_max [kA], I_n [kA], class (I/II/III), U_p</td><td>V_mc ≥ 1.5×V_peak; U_p must not exceed downstream device V_max</td></tr>
+<tr><td>TVS Diode</td><td><code>TVS</code></td><td>V_br [V], V_cl [V], I_PP [A], P_pk [W], uni/bi-directional</td><td>V_br = 1.1×V_supply; V_cl must be ≤ IC V_abs_max (Rule P-001)</td></tr>
+<tr><td>Motor (AC Induction)</td><td><code>M</code></td><td>kW/HP, FLA, V_rated, PF, η [%], NEMA/IEC frame, insul class</td><td>FLA from NEC Table 430.250 (3-ph) or 430.248 (1-ph) (Rule M-001)</td></tr>
+<tr><td>Variable Frequency Drive</td><td><code>VFD</code></td><td>HP/kW, V_input, I_output [A], switching freq [kHz], overload</td><td>Input breaker: 125%×I_input; output cable sized for motor FLA</td></tr>
+<tr><td>PLC / Controller</td><td><code>PLC</code></td><td>V_supply, I/O count, protocol, rack, CPU, memory</td><td>Supply breaker: 125%×(PLC + I/O total current draw)</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- S4: DESIGN RULES -->
+<section id="s4">
+<div class="sid">SECTION 04 // SIZING RULES &amp; FORMULAS</div>
+<h2>Design Rules &amp; Sizing Formulas — The Core Engine</h2>
+<div class="alert cr"><strong>⚠ SAFETY CRITICAL — MANDATORY READING</strong>The rules in this section determine component ratings in ALL generated diagrams. Incorrect implementation produces electrically dangerous configurations. The deterministic rules engine ALWAYS overrides LLM suggestions when a conflict exists. Priority 1 rules halt diagram generation on violation.</div>
+
+<h3 id="s4-1">4.1 Resistor Sizing Rules</h3>
+<div class="rgrid">
+<div class="rcard">
+  <div class="rcard-hd"><span class="rid">R-001</span><span class="rpri p2">PRI 2</span><span class="rname">LED Current-Limiting Resistor</span></div>
+  <div class="rform">R = (V_supply − V_f) / I_f</div>
+  <p class="rdesc">V_f per LED color: Red=1.8V, Green=2.0V, Blue/White=3.0–3.5V, UV=3.5V. Standard I_f: 20mA (through-hole), 1–5mA (ultra-bright), 350mA–3A (power LED). After calculation, snap to nearest E24 value ≥ calculated (never round down).</p>
+  <span class="rstd">IEC 60617 + Ohm's Law | Snap to: E24 series</span>
+</div>
+<div class="rcard">
+  <div class="rcard-hd"><span class="rid">R-002</span><span class="rpri p2">PRI 2</span><span class="rname">Resistor Power Rating Selection</span></div>
+  <div class="rform">P_rated ≥ 2 × (I² × R) = 2 × (V² / R)</div>
+  <p class="rdesc">Calculate P_dissipated first. Apply 2× safety derating factor per MIL-STD-975 for reliability. Select next standard wattage: 1/8W → 1/4W → 1/2W → 1W → 2W → 5W → 10W → 25W → 50W. Never select equal to; always select ≥ derated value.</p>
+  <span class="rstd">MIL-STD-975 | Standard power ratings</span>
+</div>
+<div class="rcard">
+  <div class="rcard-hd"><span class="rid">R-003</span><span class="rpri p3">PRI 3</span><span class="rname">Voltage Divider Loading Rule</span></div>
+  <div class="rform">V_out = V_in × R2/(R1+R2) &nbsp;;&nbsp; R_load ≥ 10×(R1∥R2)</div>
+  <p class="rdesc">Parallel load must be ≥ 10× the Thevenin resistance of the divider to keep output error below 10%. For ≤1% error: R_load ≥ 100×(R1∥R2). Use E96 for precision ADC references, E24 for general bias circuits.</p>
+  <span class="rstd">Circuit theory | Snap to: E96 (precision) / E24 (general)</span>
+</div>
+<div class="rcard">
+  <div class="rcard-hd"><span class="rid">R-004</span><span class="rpri p2">PRI 2</span><span class="rname">BJT Base Resistor</span></div>
+  <div class="rform">R_base = (V_drive − 0.7) / (I_C / (β_min × overdrive))</div>
+  <p class="rdesc">Overdrive factor = 5–10× for hard saturation (digital switching). β_min = lowest β from datasheet worst case. V_BE = 0.7V silicon NPN/PNP at 25°C. For PNP: V_drive negative. Verify P_R = I_B² × R is within power rating.</p>
+  <span class="rstd">Horowitz &amp; Hill, Art of Electronics | Snap to: E24</span>
+</div>
+<div class="rcard">
+  <div class="rcard-hd"><span class="rid">R-005</span><span class="rpri p3">PRI 3</span><span class="rname">Pull-up / Pull-down Defaults</span></div>
+  <div class="rform">10kΩ GPIO | 4.7kΩ I²C std | 2.2kΩ I²C fast | 1kΩ &gt;1MHz</div>
+  <p class="rdesc">10kΩ: SPI MISO/CS, general GPIO, reset lines. 4.7kΩ: I²C standard mode (100kHz). 2.2kΩ: I²C fast mode (400kHz). 1kΩ: CAN bus, high-speed signals. All values are valid E12 series members. Pull-down: same values to GND.</p>
+  <span class="rstd">I²C Specification Rev.7 | JEDEC | All E12 values ✓</span>
+</div>
+<div class="rcard">
+  <div class="rcard-hd"><span class="rid">R-006</span><span class="rpri p2">PRI 2</span><span class="rname">Standard Value Enforcement</span></div>
+  <div class="rform">Output R ∈ {E12 ∪ E24 ∪ E48 ∪ E96 ∪ E192} only</div>
+  <p class="rdesc">NEVER output 547Ω, 13.7kΩ, or any non-standard value. Algorithm: calculate R_required → find smallest E24 value ≥ R_required → output that value with tolerance annotation. If snapping increases value beyond safety margin, flag VERIFY_REQUIRED.</p>
+  <span class="rstd">IEC 60063:2015 | Mandatory for all resistor outputs</span>
+</div>
+</div>
+
+<h3 id="s4-2">4.2 Capacitor Selection Rules</h3>
+<div class="rgrid">
+<div class="rcard">
+  <div class="rcard-hd"><span class="rid">C-001</span><span class="rpri p1">PRI 1 — SAFETY</span><span class="rname">Voltage Rating Selection</span></div>
+  <div class="rform">V_rated_cap ≥ 2.0 × V_operating</div>
+  <p class="rdesc">5V→16V cap, 12V→25V cap, 24V→50V cap, 48V→100V cap, 120V AC→400V cap (accounts for 169.7V peak + transients). This accounts for voltage transients, aging degradation, and safety margin. VIOLATION = safety hazard — Priority 1.</p>
+  <span class="rstd">IEC 60384 | Safety Critical — Priority 1</span>
+</div>
+<div class="rcard">
+  <div class="rcard-hd"><span class="rid">C-002</span><span class="rpri p2">PRI 2</span><span class="rname">Decoupling Capacitor (per IC)</span></div>
+  <div class="rform">100nF X7R per VCC pin + 10µF bulk per power rail</div>
+  <p class="rdesc">100nF within 1mm of each IC VCC pin. Use X7R dielectric (stable −55°C to +125°C, ±15%). Avoid Y5V (−82% to +22% over temp). Add 10µF electrolytic as bulk capacitance per board power rail. Use both in parallel for broadband decoupling.</p>
+  <span class="rstd">IPC-2141A | High-speed design practice</span>
+</div>
+<div class="rcard">
+  <div class="rcard-hd"><span class="rid">C-003</span><span class="rpri p1">PRI 1 — SAFETY</span><span class="rname">Electrolytic Polarity</span></div>
+  <div class="rform">Positive terminal → positive net (MANDATORY)</div>
+  <p class="rdesc">Reversed electrolytic capacitor WILL fail — often explosively, releasing hot electrolyte. The AI must verify polarity for ALL polarized capacitors (electrolytic AND tantalum). Mark as SAFETY CRITICAL. Cannot be overridden by user.</p>
+  <span class="rstd">IEC 60068 | Safety Critical — Priority 1</span>
+</div>
+<div class="rcard">
+  <div class="rcard-hd"><span class="rid">C-004</span><span class="rpri p3">PRI 3</span><span class="rname">RC Filter Cutoff Frequency</span></div>
+  <div class="rform">f_cutoff = 1 / (2π × R × C)</div>
+  <p class="rdesc">Low-pass: f_c ≥ 10× highest signal frequency of interest. Anti-aliasing: f_c ≤ 0.5× sampling rate. High-pass: f_c ≤ lowest frequency of interest / 10. Select R from E24, C from E12. Verify f_c is in intended passband with standard values.</p>
+  <span class="rstd">Signal processing theory | IEC 60063</span>
+</div>
+<div class="rcard">
+  <div class="rcard-hd"><span class="rid">C-005</span><span class="rpri p1">PRI 1 — SAFETY</span><span class="rname">Tantalum Surge Voltage</span></div>
+  <div class="rform">V_surge ≤ 50% × V_rated (tantalum only)</div>
+  <p class="rdesc">Tantalum capacitors are uniquely sensitive to voltage surges — they can self-ignite. Limit all voltage surges (including power-up transients) to no more than 50% of rated voltage. Use a current-limiting resistor (10Ω) in series on power-up. Higher reliability requires 67% derate.</p>
+  <span class="rstd">AVX Application Note | KEMET Tech Brief | Safety Critical</span>
+</div>
+</div>
+
+<h3 id="s4-3">4.3 Circuit Breaker Sizing — NEC 2023 / IEC 60947</h3>
+<div class="alert cr"><strong>⚠ LEGALLY REQUIRED</strong>NEC 2023 (NFPA 70) breaker rules are legally enforced in USA jurisdictions. IEC 60364 and IEC 60947 apply internationally. Priority 1 — violations halt diagram generation with REJECT status.</div>
+<div class="fcard">
+  <div class="fn">RULE CB-001 — CONTINUOUS LOAD SIZING (NEC 210.20)</div>
+  <div class="feq">I_breaker ≥ 1.25 × I_continuous + 1.0 × I_noncontinuous</div>
+  <p class="fd">Continuous load = operates for 3+ consecutive hours. This 80% rule prevents thermal damage from sustained heating of breaker internal contacts. Calculate I_required, then select the next HIGHER value from the NEC 240.6 standard list below. Never select equal if non-standard.</p>
+</div>
+<div class="tbl"><table>
+<thead><tr><th>WIRE GAUGE</th><th>MAX BREAKER — HARD LIMIT</th><th>NEC REFERENCE</th><th>APPLICATION</th></tr></thead>
+<tbody>
+<tr><td>14 AWG copper</td><td class="p1">15A — ABSOLUTE MAXIMUM</td><td>NEC 240.4(D)</td><td>General lighting, 15A receptacles, low-current circuits</td></tr>
+<tr><td>12 AWG copper</td><td class="p1">20A — ABSOLUTE MAXIMUM</td><td>NEC 240.4(D)</td><td>20A kitchen, bathroom, laundry, dishwasher circuits</td></tr>
+<tr><td>10 AWG copper</td><td class="p1">30A — ABSOLUTE MAXIMUM</td><td>NEC 240.4(D)</td><td>Dryer, A/C unit, electric range, water heater</td></tr>
+<tr><td>8 AWG copper</td><td class="p2">50A (round-up rule 240.4(B) applies)</td><td>NEC 240.4(B)</td><td>Range/oven, EV Level 2 charger, sub-panel feed</td></tr>
+<tr><td>6 AWG copper</td><td class="p2">60A or 70A (round-up applies)</td><td>NEC 240.4(B)</td><td>Large appliances, sub-panel service conductors</td></tr>
+<tr><td>4 AWG copper</td><td class="p3">90–100A (round-up applies)</td><td>NEC 240.4(B)</td><td>Sub-panels, commercial feeders, large equipment</td></tr>
+</tbody></table></div>
+<div class="fcard">
+  <div class="fn">RULE CB-005 — INTERRUPT RATING (NEC 230.95 / IEC 60947)</div>
+  <div class="feq">I_cu_breaker ≥ I_sc_available_at_installation_point</div>
+  <p class="fd">Available fault current: I_sc = V_supply / Z_total. Standard kA ratings: 6kA, 10kA, 25kA, 36kA, 50kA, 65kA, 85kA, 100kA. Under-rating causes catastrophic breaker failure on fault. This is Priority 1 — ALWAYS check.</p>
+</div>
+<div class="tbl"><table>
+<thead><tr><th>MOTOR TYPE</th><th>MAX BREAKER (% of FLA)</th><th>EXAMPLE: 10A FLA</th><th>NEC REF</th></tr></thead>
+<tbody>
+<tr><td>Squirrel cage induction (standard)</td><td>250% FLA maximum</td><td>Select 25A breaker</td><td>NEC 430.52 Table</td></tr>
+<tr><td>Squirrel cage induction (Design E)</td><td>300% FLA maximum</td><td>Select 30A breaker</td><td>NEC 430.52 Table</td></tr>
+<tr><td>Wound rotor induction</td><td>150% FLA maximum</td><td>Select 15A breaker</td><td>NEC 430.52 Table</td></tr>
+<tr><td>DC motor (any type)</td><td>150% FLA maximum</td><td>Select 15A breaker</td><td>NEC 430.52 Table</td></tr>
+<tr><td>Hermetic refrigerant compressor</td><td>175% FLA maximum</td><td>17.5A → select 20A</td><td>NEC 430.52 Table</td></tr>
+</tbody></table></div>
+
+<h3 id="s4-4">4.4 Wire &amp; Cable Sizing — NEC 310.16</h3>
+<p>Assumes: ≤3 current-carrying conductors, 30°C ambient, THHN/THWN-2 insulation. Use <strong>75°C column</strong> for conductor sizing since most terminal equipment is 75°C rated per NEC 110.14(C).</p>
+<div class="tbl"><table>
+<thead><tr><th>AWG</th><th>mm²</th><th>60°C Cu</th><th>75°C Cu</th><th>90°C Cu</th><th>MAX BREAKER</th><th>TYPICAL APPLICATION</th></tr></thead>
+<tbody>
+<tr><td>14 AWG</td><td>2.1</td><td>15A</td><td>20A</td><td>25A</td><td class="p1">15A MAX</td><td>General lighting, 15A branch circuits</td></tr>
+<tr><td>12 AWG</td><td>3.3</td><td>20A</td><td>25A</td><td>30A</td><td class="p1">20A MAX</td><td>20A kitchen, bathroom, laundry, SABC</td></tr>
+<tr><td>10 AWG</td><td>5.3</td><td>30A</td><td>35A</td><td>40A</td><td class="p1">30A MAX</td><td>Dryer, A/C unit, water heater, range</td></tr>
+<tr><td>8 AWG</td><td>8.4</td><td>40A</td><td>50A</td><td>55A</td><td>50A</td><td>Range/oven, EV Level 2 charger</td></tr>
+<tr><td>6 AWG</td><td>13.3</td><td>55A</td><td>65A</td><td>75A</td><td>60–70A</td><td>Large appliances, sub-panel feeds</td></tr>
+<tr><td>4 AWG</td><td>21.2</td><td>70A</td><td>85A</td><td>95A</td><td>90–100A</td><td>Sub-panels, commercial feeders</td></tr>
+<tr><td>3 AWG</td><td>26.7</td><td>85A</td><td>100A</td><td>110A</td><td>100–110A</td><td>Sub-panels, commercial service entrance</td></tr>
+<tr><td>2 AWG</td><td>33.6</td><td>95A</td><td>115A</td><td>130A</td><td>110–125A</td><td>Service entrance, large panel feeders</td></tr>
+<tr><td>1 AWG</td><td>42.4</td><td>110A</td><td>130A</td><td>150A</td><td>125–150A</td><td>Service entrance conductors</td></tr>
+<tr><td>1/0 AWG</td><td>53.5</td><td>125A</td><td>150A</td><td>170A</td><td>150–175A</td><td>Main service 150A panels</td></tr>
+<tr><td>2/0 AWG</td><td>67.4</td><td>145A</td><td>175A</td><td>195A</td><td>175–200A</td><td>Main service 200A panels</td></tr>
+<tr><td>3/0 AWG</td><td>85.0</td><td>165A</td><td>200A</td><td>225A</td><td>200–225A</td><td>200A service; large commercial</td></tr>
+<tr><td>4/0 AWG</td><td>107.2</td><td>195A</td><td>230A</td><td>260A</td><td>225–250A</td><td>250A panels; large commercial service</td></tr>
+</tbody></table></div>
+<div class="fcard">
+  <div class="fn">RULE W-002 — VOLTAGE DROP FORMULA</div>
+  <div class="feq">V_drop = 2 × L × I × R_per_m &nbsp;(single-phase or DC)</div>
+  <p class="fd">For three-phase: V_drop = √3 × L × I × R_per_m<br/>Cu resistance per meter: 14AWG=8.45mΩ, 12AWG=5.31mΩ, 10AWG=3.34mΩ, 8AWG=2.10mΩ, 6AWG=1.32mΩ, 4AWG=0.83mΩ, 2AWG=0.52mΩ, 1/0=0.33mΩ<br/>NEC limit: V_drop ≤ 3% branch circuit; ≤ 5% total (feeder + branch combined)</p>
+</div>
+<div class="tbl"><table>
+<thead><tr><th>CONDITION</th><th>DERATING FACTOR</th><th>NEC RULE</th></tr></thead>
+<tbody>
+<tr><td>4–6 current-carrying conductors in conduit</td><td>× 0.80 (80%)</td><td>NEC 310.15(C)(1)</td></tr>
+<tr><td>7–9 current-carrying conductors in conduit</td><td>× 0.70 (70%)</td><td>NEC 310.15(C)(1)</td></tr>
+<tr><td>10–20 current-carrying conductors in conduit</td><td>× 0.50 (50%)</td><td>NEC 310.15(C)(1)</td></tr>
+<tr><td>Ambient temperature 40°C (104°F)</td><td>× 0.88 of 75°C rating</td><td>NEC Table 310.15(B)</td></tr>
+<tr><td>Ambient temperature 50°C (122°F)</td><td>× 0.75 of 75°C rating</td><td>NEC Table 310.15(B)</td></tr>
+<tr><td>Ambient temperature 60°C (140°F)</td><td>× 0.58 of 75°C rating</td><td>NEC Table 310.15(B)</td></tr>
+</tbody></table></div>
+
+<h3 id="s4-5">4.5 Transformer Sizing Rules</h3>
+<div class="fcard">
+  <div class="fn">RULE T-001 — kVA SIZING WITH SAFETY MARGIN (IEEE C57.12)</div>
+  <div class="feq">S [kVA] = (Σ P_loads [kW] / PF) × 1.20</div>
+  <p class="fd">Sum all secondary loads. Divide by PF (typ. 0.8 industrial). Multiply by 1.20 for 20% future expansion margin. Then select next standard kVA rating: 5, 7.5, 10, 15, 25, 37.5, 50, 75, 100, 167, 250, 333, 500, 750, 1000, 1500, 2000 kVA.</p>
+</div>
+</section>
+
+<!-- S5: VALUE TABLES -->
+<section id="s5">
+<div class="sid">SECTION 05 // STANDARD VALUE TABLES</div>
+<h2>Standard Component Value Tables</h2>
+<p>The rules engine snaps all calculated values to the nearest commercially available standard value. Outputting a non-standard value in a generated diagram is a Priority 2 violation (Rule R-006).</p>
+
+<h3 id="s5-1">5.1 E12 Resistor Series — IEC 60063 (±10% Tolerance)</h3>
+<p style="font-size:13px">12 values per decade. Good for uncritical resistances: pull-ups, biasing where exact value is unimportant.</p>
+<div class="vgrid">
+  <span class="vchip">1.0Ω</span><span class="vchip">1.2Ω</span><span class="vchip">1.5Ω</span><span class="vchip">1.8Ω</span><span class="vchip">2.2Ω</span><span class="vchip">2.7Ω</span><span class="vchip">3.3Ω</span><span class="vchip">3.9Ω</span><span class="vchip">4.7Ω</span><span class="vchip">5.6Ω</span><span class="vchip">6.8Ω</span><span class="vchip">8.2Ω</span>
+</div>
+<p style="font-size:12px;color:var(--text-dim)">Multiply by 10ⁿ: ×1 (1–10Ω) · ×10 (10–100Ω) · ×100 (100Ω–1kΩ) · ×1k (1k–10kΩ) · ×10k (10k–100kΩ) · ×100k (100k–1MΩ)</p>
+
+<h3 id="s5-2">5.2 E24 Resistor Series — IEC 60063 (±5% Tolerance) — AI DEFAULT</h3>
+<div class="alert info"><strong>AI ENGINE DEFAULT</strong>E24 is the DEFAULT for all resistor value snapping in the rules engine. Find the nearest E24 value ≥ the calculated value. Use E96 for precision dividers and filter networks.</div>
+<div class="vgrid">
+  <span class="vchip std">1.0Ω</span><span class="vchip std">1.1Ω</span><span class="vchip std">1.2Ω</span><span class="vchip std">1.3Ω</span><span class="vchip std">1.5Ω</span><span class="vchip std">1.6Ω</span><span class="vchip std">1.8Ω</span><span class="vchip std">2.0Ω</span><span class="vchip std">2.2Ω</span><span class="vchip std">2.4Ω</span><span class="vchip std">2.7Ω</span><span class="vchip std">3.0Ω</span><span class="vchip std">3.3Ω</span><span class="vchip std">3.6Ω</span><span class="vchip std">3.9Ω</span><span class="vchip std">4.3Ω</span><span class="vchip std">4.7Ω</span><span class="vchip std">5.1Ω</span><span class="vchip std">5.6Ω</span><span class="vchip std">6.2Ω</span><span class="vchip std">6.8Ω</span><span class="vchip std">7.5Ω</span><span class="vchip std">8.2Ω</span><span class="vchip std">9.1Ω</span>
+</div>
+<p style="font-size:12px;color:var(--text-dim)">Common bench resistors: 10Ω · 22Ω · 47Ω · 100Ω · 220Ω · 330Ω · 470Ω · 680Ω · 1kΩ · 1.5kΩ · 2.2kΩ · 3.3kΩ · 4.7kΩ · 6.8kΩ · 10kΩ · 22kΩ · 47kΩ · 100kΩ · 220kΩ · 470kΩ · 1MΩ</p>
+
+<h3 id="s5-3">5.3 E96 Resistor Series — IEC 60063 (±1% Tolerance) — Precision</h3>
+<pre><span class="cm">// E96 base values (100–976Ω decade) — multiply by 10^n for other decades
+// Snapping algorithm: normalize R to [100,1000], binary search, scale back</span>
+100 102 105 107 110 113 115 118 121 124 127 130 133 137 140 143
+147 150 154 158 162 165 169 174 178 182 187 191 196 200 205 210
+215 221 226 232 237 243 249 255 261 267 274 280 287 294 301 309
+316 324 332 340 348 357 365 374 383 392 402 412 422 432 442 453
+464 475 487 499 511 523 536 549 562 576 590 604 619 634 649 665
+681 698 715 732 750 768 787 806 825 845 866 887 909 931 953 976</pre>
+
+<h3 id="s5-4">5.4 AWG to IEC mm² Cross-Reference Table</h3>
+<div class="tbl"><table>
+<thead><tr><th>AWG (USA/NEC)</th><th>IEC mm² (EU/IEC)</th><th>TYPICAL USE</th></tr></thead>
+<tbody>
+<tr><td>18 AWG</td><td>0.75 mm²</td><td>Electronics power wiring, low-current control circuits (&lt;10A)</td></tr>
+<tr><td>16 AWG</td><td>1.0 mm²</td><td>Light-duty power, small appliance wiring, control wiring</td></tr>
+<tr><td>14 AWG</td><td>1.5 mm²</td><td>EU standard lighting circuits (protected at 16A per IEC 60364)</td></tr>
+<tr><td>12 AWG</td><td>2.5 mm²</td><td>EU standard socket circuits (protected at 20A per IEC 60364)</td></tr>
+<tr><td>10 AWG</td><td>4.0 mm²</td><td>EU: 32A circuits, cookers, shower units, industrial equipment</td></tr>
+<tr><td>8 AWG</td><td>6.0 mm²</td><td>EU: 40–50A sub-circuits, industrial equipment feeds</td></tr>
+<tr><td>6 AWG</td><td>10.0 mm²</td><td>EU: 63A circuits, sub-panel service conductors</td></tr>
+<tr><td>4 AWG</td><td>16.0 mm²</td><td>EU: 80A industrial circuits, main distribution boards</td></tr>
+<tr><td>2 AWG</td><td>25.0 mm²</td><td>EU: 100A service conductors, large commercial installations</td></tr>
+<tr><td>1/0 AWG</td><td>35.0 mm²</td><td>EU: 125–150A service, large commercial distribution</td></tr>
+<tr><td>2/0 AWG</td><td>50.0 mm²</td><td>EU: 160A service, industrial main distribution</td></tr>
+</tbody></table></div>
+
+<h3 id="s5-5">5.5 Standard Breaker Ratings — NEC 240.6(A)</h3>
+<p style="font-size:13px">The AI must only assign values from this list. Never output a non-standard rating (e.g., 22A, 75A, 175A breakers do not exist as standard).</p>
+<div class="vgrid">
+  <span class="vchip std">15A</span><span class="vchip std">20A</span><span class="vchip std">25A</span><span class="vchip std">30A</span><span class="vchip std">35A</span><span class="vchip std">40A</span><span class="vchip std">45A</span><span class="vchip std">50A</span><span class="vchip std">60A</span><span class="vchip std">70A</span><span class="vchip std">80A</span><span class="vchip std">90A</span><span class="vchip std">100A</span><span class="vchip std">110A</span><span class="vchip std">125A</span><span class="vchip std">150A</span><span class="vchip std">175A</span><span class="vchip std">200A</span><span class="vchip std">225A</span><span class="vchip std">250A</span><span class="vchip std">300A</span><span class="vchip std">350A</span><span class="vchip std">400A</span><span class="vchip std">450A</span><span class="vchip std">500A</span><span class="vchip std">600A</span><span class="vchip std">700A</span><span class="vchip std">800A</span><span class="vchip std">1000A</span><span class="vchip std">1200A</span><span class="vchip std">1600A</span><span class="vchip std">2000A</span><span class="vchip std">2500A</span><span class="vchip std">3000A</span><span class="vchip std">4000A</span><span class="vchip std">5000A</span><span class="vchip std">6000A</span>
+</div>
+<div class="alert warn"><strong>ALGORITHM</strong>Calculate I_required = 1.25 × I_continuous. Find smallest standard rating ≥ I_required. EXCEPTION: 14AWG→max 15A, 12AWG→max 20A, 10AWG→max 30A (NEC 240.4(D) overrides 240.6).</div>
+</section>
+
+<!-- S6: ONE-LINE CONVENTIONS -->
+<section id="s6">
+<div class="sid">SECTION 06 // DIAGRAM CONVENTIONS</div>
+<h2>One-Line Diagram Conventions</h2>
+<p>A one-line diagram (SLD) represents a three-phase power system using a single conductor line for all three phases. This is the standard documentation format for all industrial power systems. The AI must correctly distinguish between power SLDs and electronics schematics and apply the correct rendering rules.</p>
+<div class="tbl"><table>
+<thead><tr><th>CONVENTION</th><th>MEANING</th><th>AI RENDERING RULE</th><th>STANDARD</th></tr></thead>
+<tbody>
+<tr><td>Single thick horizontal line</td><td>Three-phase bus (480V, 208V, 4160V etc)</td><td>Bold horizontal bar; label voltage (kV) and fault current (kA)</td><td>IEC 60617</td></tr>
+<tr><td>Thin vertical line from bus</td><td>Branch feeder to load (all 3 phases)</td><td>Vertical drop from bus bar to load component symbol</td><td>IEC 60617</td></tr>
+<tr><td>Square/rectangle on feeder</td><td>Circuit breaker or disconnect switch</td><td>Label: I_n [A], V_n [V], I_cu [kA], poles</td><td>IEC 60947</td></tr>
+<tr><td>Diagonal line through element</td><td>Normally open switch / disconnecting means</td><td>N.O. label; IEC 60617-7 open contact symbol for controls</td><td>IEC 60617-7</td></tr>
+<tr><td>Two diagonal lines on element</td><td>Normally closed contact</td><td>N.C. label; IEC 60617-7 closed contact symbol</td><td>IEC 60617-7</td></tr>
+<tr><td>Circle with M</td><td>Motor (AC induction or DC)</td><td>Label: kW/HP, FLA, V_rated, phases, RPM, frame size</td><td>IEC 60617-6</td></tr>
+<tr><td>Two circles connected by line</td><td>Transformer (primary–secondary)</td><td>Label: kVA, V_pri/V_sec, Z_sc%, winding config (Δ/Y)</td><td>IEC 60617-6</td></tr>
+<tr><td>Circle with G or wavy line</td><td>Generator or alternator</td><td>Label: kVA, V_rated, frequency, PF, excitation type</td><td>IEC 60617-6</td></tr>
+<tr><td>Diagonal arrow on symbol</td><td>Variable or adjustable component (tap)</td><td>Applies to variable resistors, capacitors, transformer taps</td><td>IEC 60617-3</td></tr>
+<tr><td>Dotted rectangle around group</td><td>Panel, MCC, switchboard boundary</td><td>Dashed border with equipment name, kVA/kW rating, voltage</td><td>IEC 60617-11</td></tr>
+<tr><td>Triangle pointing down to earth</td><td>Ground connection (PE / protective earth)</td><td>Mandatory at transformer neutrals and equipment enclosures</td><td>IEC 60617-2</td></tr>
+<tr><td>kV / kA annotations on bus</td><td>System voltage and available fault current</td><td>Mandatory on ALL power one-line diagrams — never omit</td><td>IEEE Std 315</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- S7: ONTOLOGY / SCHEMAS -->
+<section id="s7">
+<div class="sid">SECTION 07 // AI/LLM DOMAIN ONTOLOGY</div>
+<h2>Domain Ontology for AI/LLM</h2>
+<p>Formal JSON data schemas used by all AI pipeline components. LLM prompts MUST use these exact field names and types. All pipeline outputs must validate against these schemas before being passed to the next stage.</p>
+
+<h3 id="s7-1">7.1 Component Schema (component.schema.json)</h3>
+<div class="schema-wrap">
+  <div class="schema-hd">component.schema.json — v1.0</div>
+  <div class="schema-body"><pre>{
+  <span class="kw">"component"</span>: {
+    <span class="st">"id"</span>:           <span class="cm">// string — unique ID per IEC 61346: R1, C3, CB2, T1, U5, M1</span>
+    <span class="st">"type"</span>:         <span class="cm">// enum: RESISTOR|CAPACITOR|INDUCTOR|TRANSFORMER|BREAKER|FUSE|</span>
+                    <span class="cm">//       CONTACTOR|MOTOR|LED|DIODE|ZENER|TVS|BJT|MOSFET|OPAMP|</span>
+                    <span class="cm">//       IC|MCU|LDO|RELAY|VFD|PLC|BUSBAR|GROUND|VCC|FUSE|SPD</span>
+    <span class="st">"domain"</span>:       <span class="cm">// enum: POWER | ELECTRONICS | BOTH</span>
+    <span class="st">"iec_symbol"</span>:   <span class="cm">// string: IEC 60617 reference e.g. "IEC60617-3-R" or "IEC60617-6-M"</span>
+    <span class="st">"parameters"</span>: {
+      <span class="st">"value"</span>:      <span class="cm">// float — primary value: R[Ω], C[F], L[H], I[A], V[V]</span>
+      <span class="st">"unit"</span>:       <span class="cm">// string: Ohm|F|H|A|V|W|kVA|HP|kW</span>
+      <span class="st">"voltage"</span>:    <span class="cm">// float — rated voltage in Volts</span>
+      <span class="st">"current"</span>:    <span class="cm">// float — rated current in Amperes</span>
+      <span class="st">"power"</span>:      <span class="cm">// float — rated power in Watts or kVA</span>
+      <span class="st">"tolerance"</span>:  <span class="cm">// float — percent, e.g. 5.0 for ±5%</span>
+      <span class="st">"temp_coeff"</span>: <span class="cm">// float — ppm/°C (resistors and capacitors)</span>
+      <span class="st">"frequency"</span>:  <span class="cm">// float — operating frequency in Hz (AC components)</span>
+      <span class="st">"interrupt_ka"</span>:<span class="cm">// float — kA interrupt rating (breakers only)</span>
+      <span class="st">"trip_class"</span>: <span class="cm">// string: "B"|"C"|"D"|"K"|"Z" (breakers)</span>
+      <span class="st">"e_series"</span>:   <span class="cm">// string: "E12"|"E24"|"E96" (resistors/capacitors)</span>
+    },
+    <span class="st">"position"</span>: {
+      <span class="st">"x"</span>: <span class="tp">float</span>, <span class="st">"y"</span>: <span class="tp">float</span>,   <span class="cm">// normalized 0.0–1.0 diagram coordinates</span>
+      <span class="st">"rotation"</span>: <span class="tp">int</span>        <span class="cm">// 0 | 90 | 180 | 270 degrees clockwise</span>
+    },
+    <span class="st">"connections"</span>: [{
+      <span class="st">"port_id"</span>:  <span class="cm">// string: "pin1"|"pin2"|"A"|"B"|"C"|"N"|"GND"|"VCC"|"gate"</span>
+      <span class="st">"net_id"</span>:   <span class="cm">// string: "NET_001"|"VCC"|"GND"|"PHASE_A"|"NEUTRAL"</span>
+    }],
+    <span class="st">"sizing_status"</span>: <span class="cm">// enum: CALCULATED|SELECTED|VERIFIED|VIOLATED|VERIFY_REQUIRED</span>
+    <span class="st">"sizing_notes"</span>:  <span class="cm">// string: human-readable explanation of how value was determined</span>
+    <span class="st">"standard_ref"</span>:  <span class="cm">// string: "NEC 210.20(A)"|"IEC 60947-2"|"Rule CB-001"</span>
+    <span class="st">"violations"</span>:    <span class="cm">// list[string]: rule IDs violated by this component</span>
+  }
+}</pre></div>
+</div>
+
+<h3 id="s7-2">7.2 Rule Schema (rule.schema.json)</h3>
+<div class="schema-wrap">
+  <div class="schema-hd">rule.schema.json — v1.0</div>
+  <div class="schema-body"><pre>{
+  <span class="kw">"rule"</span>: {
+    <span class="st">"id"</span>:             <span class="cm">// string: unique ID e.g. "CB-001", "R-003", "PCB-001"</span>
+    <span class="st">"name"</span>:           <span class="cm">// string: human-readable rule name</span>
+    <span class="st">"domain"</span>:         <span class="cm">// enum: POWER | ELECTRONICS | BOTH</span>
+    <span class="st">"category"</span>:       <span class="cm">// enum: SIZING|PROTECTION|CONSTRAINT|SAFETY|STANDARD_VALUE</span>
+    <span class="st">"standard"</span>:       <span class="cm">// string: "NEC 210.20(A)"|"IEC 60947-2"|"MIL-STD-975"</span>
+    <span class="st">"priority"</span>:       <span class="cm">// int: 1=SAFETY_CRITICAL|2=CODE_REQUIRED|3=BEST_PRACTICE</span>
+    <span class="st">"condition"</span>:      <span class="cm">// string: Python expression — when this rule fires</span>
+                      <span class="cm">// e.g. "component.type=='BREAKER' and load.is_continuous"</span>
+    <span class="st">"formula"</span>:        <span class="cm">// string: Python expression for calculation</span>
+                      <span class="cm">// e.g. "1.25 * I_continuous + I_noncontinuous"</span>
+    <span class="st">"inputs"</span>:         <span class="cm">// list[str]: required input parameter names</span>
+    <span class="st">"output"</span>:         <span class="cm">// string: output parameter name</span>
+    <span class="st">"units"</span>:          <span class="cm">// string: "Ω"|"A"|"V"|"W"|"kVA"|"kA"|"Hz"</span>
+    <span class="st">"constraint"</span>:     <span class="cm">// string: Python boolean validation expression</span>
+                      <span class="cm">// e.g. "component.current &gt;= calculated_value"</span>
+    <span class="st">"violation_msg"</span>:  <span class="cm">// string: error message if constraint fails</span>
+    <span class="st">"snap_to"</span>:        <span class="cm">// enum: "STANDARD_BREAKER"|"E12"|"E24"|"E96"|"AWG"|null</span>
+    <span class="st">"snap_direction"</span>: <span class="cm">// enum: "UP"|"DOWN"|"NEAREST" — always UP for protection</span>
+  }
+}</pre></div>
+</div>
+
+<h3 id="s7-3">7.3 Circuit / Netlist Schema (circuit.schema.json)</h3>
+<div class="schema-wrap">
+  <div class="schema-hd">circuit.schema.json — v1.0</div>
+  <div class="schema-body"><pre>{
+  <span class="kw">"circuit"</span>: {
+    <span class="st">"id"</span>:               <span class="cm">// string: unique project identifier</span>
+    <span class="st">"name"</span>:             <span class="cm">// string: human-readable circuit name</span>
+    <span class="st">"domain"</span>:           <span class="cm">// enum: POWER | ELECTRONICS | HYBRID</span>
+    <span class="st">"supply_voltage"</span>:   <span class="cm">// float: V_supply in Volts (line-to-line for 3-phase)</span>
+    <span class="st">"supply_type"</span>:      <span class="cm">// enum: DC | AC_1PH | AC_3PH_WYE | AC_3PH_DELTA</span>
+    <span class="st">"frequency"</span>:        <span class="cm">// float: 50 or 60 Hz (null for DC)</span>
+    <span class="st">"standards"</span>:        <span class="cm">// list: ["IEC60617", "NEC2023"] or ["IEC60617","IEC60364"]</span>
+    <span class="st">"created_at"</span>:       <span class="cm">// ISO8601 timestamp</span>
+
+    <span class="st">"nets"</span>: [{
+      <span class="st">"net_id"</span>:    <span class="cm">// "NET_001"|"VCC"|"GND"|"PHASE_A"|"PHASE_B"|"NEUTRAL"|"PE"</span>
+      <span class="st">"voltage"</span>:  <span class="cm">// float: net voltage relative to GND in Volts</span>
+      <span class="st">"type"</span>:     <span class="cm">// enum: POWER|GROUND|SIGNAL|PROTECTIVE_EARTH|NEUTRAL</span>
+    }],
+
+    <span class="st">"components"</span>: [ <span class="cm">/* array of component objects per schema 7.1 */</span> ],
+
+    <span class="st">"connections"</span>: [{
+      <span class="st">"from_component"</span>: <span class="cm">// component ID string</span>
+      <span class="st">"from_port"</span>:      <span class="cm">// port identifier string</span>
+      <span class="st">"to_component"</span>:   <span class="cm">// component ID string</span>
+      <span class="st">"to_port"</span>:        <span class="cm">// port identifier string</span>
+      <span class="st">"net_id"</span>:         <span class="cm">// which net this wire/conductor belongs to</span>
+      <span class="st">"wire_gauge"</span>:     <span class="cm">// "12AWG" or "2.5mm2" — determined by Rule W-001</span>
+      <span class="st">"wire_length_m"</span>:  <span class="cm">// float: cable length in meters (for V-drop calc)</span>
+      <span class="st">"insulation"</span>:     <span class="cm">// "THHN"|"THWN-2"|"NM-B"|"XHHW-2"</span>
+    }],
+
+    <span class="st">"validation"</span>: {
+      <span class="st">"kvl_passed"</span>:    <span class="tp">bool</span>,   <span class="cm">// KVL verified on all mesh loops</span>
+      <span class="st">"kcl_passed"</span>:    <span class="tp">bool</span>,   <span class="cm">// KCL verified at all nodes</span>
+      <span class="st">"erc_passed"</span>:    <span class="tp">bool</span>,   <span class="cm">// Electrical Rules Check passed</span>
+      <span class="st">"violations"</span>:    <span class="cm">/* list of rule IDs fired as Priority 1/2 violations */</span>
+      <span class="st">"warnings"</span>:      <span class="cm">/* list of rule IDs fired as Priority 3 warnings */</span>
+      <span class="st">"timestamp"</span>:     <span class="cm">// ISO8601: when validation was run</span>
+    }
+  }
+}</pre></div>
+</div>
+</section>
+
+<!-- S8: RULES DATABASE -->
+<section id="s8">
+<div class="sid">SECTION 08 // RULES DATABASE</div>
+<h2>Rules Database — Complete Catalog (60+ Rules)</h2>
+<p>All electrical design rules encoded in the AI engine. <span class="p1">Priority 1 = Safety Critical (HALT &amp; REJECT)</span> | <span class="p2">Priority 2 = Code Required (flag violation)</span> | <span class="p3">Priority 3 = Best Practice (warning)</span></p>
+<div class="tbl"><table>
+<thead><tr><th>RULE ID</th><th>NAME</th><th>FORMULA / LOGIC</th><th>STANDARD</th><th>PRI</th><th>DOM</th></tr></thead>
+<tbody>
+<tr><td>R-001</td><td>LED current limiting resistor</td><td><code>R=(V_sup-V_f)/I_f → snap E24</code></td><td>Ohm's Law</td><td class="p2">2</td><td>ELEC</td></tr>
+<tr><td>R-002</td><td>Resistor power rating</td><td><code>P_rated ≥ 2×I²R; next standard W</code></td><td>MIL-STD-975</td><td class="p2">2</td><td>ELEC</td></tr>
+<tr><td>R-003</td><td>Voltage divider loading</td><td><code>R_load ≥ 10×(R1∥R2)</code></td><td>Circuit theory</td><td class="p3">3</td><td>ELEC</td></tr>
+<tr><td>R-004</td><td>BJT base resistor</td><td><code>R_b=(V-0.7)/(I_c/(β×5))</code></td><td>Horowitz &amp; Hill</td><td class="p2">2</td><td>ELEC</td></tr>
+<tr><td>R-005</td><td>Pull-up/down defaults</td><td><code>10kΩ GPIO; 4.7kΩ I²C; 1kΩ HS</code></td><td>I²C Spec v7</td><td class="p3">3</td><td>ELEC</td></tr>
+<tr><td>R-006</td><td>Standard value only</td><td><code>R ∈ E12∪E24∪E48∪E96 values</code></td><td>IEC 60063</td><td class="p2">2</td><td>BOTH</td></tr>
+<tr><td>C-001</td><td>Capacitor voltage rating</td><td><code>V_cap ≥ 2×V_supply</code></td><td>IEC 60384</td><td class="p1">1</td><td>BOTH</td></tr>
+<tr><td>C-002</td><td>Decoupling per IC VCC</td><td><code>100nF X7R per pin; 10µF bulk per rail</code></td><td>IPC-2141A</td><td class="p2">2</td><td>ELEC</td></tr>
+<tr><td>C-003</td><td>Electrolytic polarity</td><td><code>+terminal → +net (MANDATORY)</code></td><td>IEC 60068</td><td class="p1">1</td><td>ELEC</td></tr>
+<tr><td>C-004</td><td>RC filter cutoff</td><td><code>f_c=1/(2π×R×C)</code></td><td>Signal theory</td><td class="p3">3</td><td>ELEC</td></tr>
+<tr><td>C-005</td><td>Tantalum surge limit</td><td><code>V_surge ≤ 50%×V_rated</code></td><td>AVX/KEMET AppNote</td><td class="p1">1</td><td>ELEC</td></tr>
+<tr><td>CB-001</td><td>Continuous load breaker sizing</td><td><code>I_brk ≥ 1.25×I_cont+I_noncont</code></td><td>NEC 210.20(A)</td><td class="p1">1</td><td>BOTH</td></tr>
+<tr><td>CB-002</td><td>14AWG max breaker limit</td><td><code>MAX=15A ABSOLUTE</code></td><td>NEC 240.4(D)</td><td class="p1">1</td><td>BOTH</td></tr>
+<tr><td>CB-003</td><td>12AWG max breaker limit</td><td><code>MAX=20A ABSOLUTE</code></td><td>NEC 240.4(D)</td><td class="p1">1</td><td>BOTH</td></tr>
+<tr><td>CB-004</td><td>10AWG max breaker limit</td><td><code>MAX=30A ABSOLUTE</code></td><td>NEC 240.4(D)</td><td class="p1">1</td><td>BOTH</td></tr>
+<tr><td>CB-005</td><td>Breaker kA interrupt rating</td><td><code>I_cu ≥ I_sc_available</code></td><td>NEC 230.95</td><td class="p1">1</td><td>BOTH</td></tr>
+<tr><td>CB-006</td><td>Motor branch breaker max</td><td><code>I_brk ≤ 250% FLA (squirrel cage)</code></td><td>NEC 430.52</td><td class="p1">1</td><td>POWER</td></tr>
+<tr><td>CB-007</td><td>Standard breaker rating only</td><td><code>I_brk ∈ NEC 240.6 standard list</code></td><td>NEC 240.6(A)</td><td class="p2">2</td><td>BOTH</td></tr>
+<tr><td>CB-008</td><td>Feeder breaker sizing</td><td><code>I_brk ≥ 1.25×Σ(branch loads)</code></td><td>NEC 215.3</td><td class="p1">1</td><td>POWER</td></tr>
+<tr><td>CB-009</td><td>Protection time coordination</td><td><code>t_upstream &gt; t_downstream×1.5</code></td><td>IEEE C37.113</td><td class="p1">1</td><td>POWER</td></tr>
+<tr><td>CB-010</td><td>GFCI mandatory locations</td><td><code>GFCI: bath/kitchen/garage/outdoor</code></td><td>NEC 210.8</td><td class="p1">1</td><td>POWER</td></tr>
+<tr><td>W-001</td><td>Conductor ampacity check</td><td><code>I_wire(75°C) ≥ I_load_continuous</code></td><td>NEC 310.16</td><td class="p1">1</td><td>BOTH</td></tr>
+<tr><td>W-002</td><td>Conductor count derating</td><td><code>4-6:×0.80; 7-9:×0.70; 10-20:×0.50</code></td><td>NEC 310.15(C)(1)</td><td class="p1">1</td><td>BOTH</td></tr>
+<tr><td>W-003</td><td>Ambient temperature derating</td><td><code>Per NEC Table 310.15(B) for T&gt;30°C</code></td><td>NEC 310.15(B)</td><td class="p1">1</td><td>BOTH</td></tr>
+<tr><td>W-004</td><td>Voltage drop branch limit</td><td><code>V_drop ≤ 3% V_supply</code></td><td>NEC 210.19 FPN</td><td class="p2">2</td><td>BOTH</td></tr>
+<tr><td>W-005</td><td>Voltage drop total limit</td><td><code>V_drop_total ≤ 5%</code></td><td>NEC recommendation</td><td class="p2">2</td><td>BOTH</td></tr>
+<tr><td>W-006</td><td>Minimum copper wire size</td><td><code>Min 14AWG for branch circuits</code></td><td>NEC 310.5(A)</td><td class="p1">1</td><td>BOTH</td></tr>
+<tr><td>W-007</td><td>Ground conductor sizing</td><td><code>Per NEC Table 250.122 per OCPD</code></td><td>NEC 250.122</td><td class="p1">1</td><td>BOTH</td></tr>
+<tr><td>T-001</td><td>Transformer kVA margin</td><td><code>S ≥ (ΣP/PF)×1.20</code></td><td>IEEE C57.12</td><td class="p2">2</td><td>POWER</td></tr>
+<tr><td>T-002</td><td>Primary OCPD protection</td><td><code>Per NEC Table 450.3(A) or (B)</code></td><td>NEC 450.3</td><td class="p1">1</td><td>POWER</td></tr>
+<tr><td>T-003</td><td>Secondary OCPD protection</td><td><code>Secondary OCPD ≤ 125%×sec FLC</code></td><td>NEC 450.3(B)</td><td class="p1">1</td><td>POWER</td></tr>
+<tr><td>T-004</td><td>Transformer grounding</td><td><code>Secondary neutral bonded to GND</code></td><td>NEC 250.30</td><td class="p1">1</td><td>POWER</td></tr>
+<tr><td>M-001</td><td>Motor FLA table lookup</td><td><code>FLA from NEC 430.250 (3-ph)</code></td><td>NEC 430.250</td><td class="p1">1</td><td>POWER</td></tr>
+<tr><td>M-002</td><td>Overload relay set point</td><td><code>OL = 100–115%×motor FLA</code></td><td>NEC 430.32</td><td class="p1">1</td><td>POWER</td></tr>
+<tr><td>M-003</td><td>Motor branch conductor</td><td><code>Wire ≥ 125%×motor FLA</code></td><td>NEC 430.22</td><td class="p1">1</td><td>POWER</td></tr>
+<tr><td>M-004</td><td>Motor starter contactor</td><td><code>AC3 rating ≥ motor FLA</code></td><td>IEC 60947-4</td><td class="p1">1</td><td>POWER</td></tr>
+<tr><td>P-001</td><td>SPD/Surge arrester rating</td><td><code>V_mc ≥ 1.5×V_peak; V_cl ≤ V_abs_max</code></td><td>IEC 61643</td><td class="p1">1</td><td>BOTH</td></tr>
+<tr><td>P-002</td><td>TVS on all I/O lines</td><td><code>TVS on external I/O pins required</code></td><td>ESD Assoc. std</td><td class="p2">2</td><td>ELEC</td></tr>
+<tr><td>PCB-001</td><td>PCB trace width (1oz Cu)</td><td><code>1A per 0.25mm; 25°C ambient rise</code></td><td>IPC-2221</td><td class="p2">2</td><td>ELEC</td></tr>
+<tr><td>PCB-002</td><td>Decoupling cap placement</td><td><code>100nF within 1mm of IC VCC pin</code></td><td>IPC-2141A</td><td class="p2">2</td><td>ELEC</td></tr>
+<tr><td>PCB-003</td><td>High-voltage clearance</td><td><code>≥1mm/kV; 0.5mm conformal coated</code></td><td>IEC 60664-1</td><td class="p1">1</td><td>ELEC</td></tr>
+<tr><td>S-001</td><td>Short circuit detection</td><td><code>No V_source→GND without impedance</code></td><td>Electrical law</td><td class="p1">1</td><td>BOTH</td></tr>
+<tr><td>S-002</td><td>Floating node check</td><td><code>All component ports → connected net</code></td><td>Electrical law</td><td class="p1">1</td><td>BOTH</td></tr>
+<tr><td>S-003</td><td>Polarity consistency DC</td><td><code>V_polarity consistent throughout</code></td><td>Electrical law</td><td class="p1">1</td><td>BOTH</td></tr>
+<tr><td>S-004</td><td>Component voltage mismatch</td><td><code>V_rated ≥ net_voltage×1.2</code></td><td>Safety rule</td><td class="p1">1</td><td>BOTH</td></tr>
+<tr><td>S-005</td><td>Component current mismatch</td><td><code>I_rated ≥ I_calculated_through</code></td><td>Safety rule</td><td class="p1">1</td><td>BOTH</td></tr>
+<tr><td>S-006</td><td>Component power mismatch</td><td><code>P_rated ≥ P_dissipated</code></td><td>Safety rule</td><td class="p1">1</td><td>BOTH</td></tr>
+<tr><td>S-007</td><td>Thermal derating (all)</td><td><code>Derate all to 70% P_max at 25°C</code></td><td>MIL-STD-975</td><td class="p2">2</td><td>BOTH</td></tr>
+<tr><td>S-008</td><td>Reverse polarity protection</td><td><code>Schottky/P-FET at power input</code></td><td>Best Practice</td><td class="p3">3</td><td>ELEC</td></tr>
+<tr><td>S-009</td><td>Double-pole AC switching</td><td><code>Switch both L and N for AC supply</code></td><td>IEC 60364-4</td><td class="p1">1</td><td>POWER</td></tr>
+<tr><td>S-010</td><td>SELV voltage limit</td><td><code>Safety ELV: ≤50V AC / ≤120V DC</code></td><td>IEC 60364-4</td><td class="p1">1</td><td>BOTH</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- S9: LLM PROMPTS -->
+<section id="s9">
+<div class="sid">SECTION 09 // LLM PROMPT TEMPLATES</div>
+<h2>LLM Prompt Templates &amp; Chain-of-Thought</h2>
+<p>These templates define how the AI language model reasons about component sizing. Chain-of-Thought (CoT) prompting is mandatory for any sizing task. All LLM outputs are validated against the deterministic rules engine in Section 8 before acceptance.</p>
+
+<h3>9.1 System Prompt — Component Sizing Agent</h3>
+<pre><span class="cm">// SYSTEM PROMPT — use verbatim when invoking LLM for all sizing tasks</span>
+You are a senior electrical engineer with 20 years of experience.
+You have mastery of: IEC 60617, NEC 2023 (NFPA 70), IEC 60947,
+IEC 60364, IEC 60063 E-series, and MIL-STD-975 derating guidelines.
+
+MANDATORY RULES — NEVER VIOLATE THESE:
+1. ALWAYS reason step-by-step before giving final values (Chain-of-Thought).
+2. ALWAYS cite the specific NEC/IEC rule that justifies each decision.
+3. NEVER output a resistor value not in the E12/E24/E96/E192 series.
+4. NEVER output a breaker rating not in the NEC 240.6 standard list.
+5. NEVER round DOWN when sizing protective devices (breakers, fuses, wires).
+6. If uncertain, output status: "VERIFY_REQUIRED" with explanation.
+7. Output ONLY valid JSON conforming to the circuit.schema.json (Section 7.3).
+8. Priority 1 violations MUST produce status: REJECT with violation list.
+9. Apply 2x power derating to all resistors and capacitors (MIL-STD-975).
+10. Capacitor voltage rating MUST be ≥ 2× operating voltage (Rule C-001).</pre>
+
+<h3>9.2 Sizing CoT Template</h3>
+<pre><span class="cm">// USER PROMPT TEMPLATE — fill in {} fields from circuit context</span>
+Given circuit context:
+- Supply: {V_supply}V {DC|AC_1PH|AC_3PH}, {frequency}Hz
+- Total load: {I_load}A, type: {CONTINUOUS|NONCONTINUOUS}
+- Domain: {POWER|ELECTRONICS|HYBRID}
+- Component list: {component_list_json}
+
+Reason through the following steps:
+<span class="kw">STEP 1:</span> Identify applicable standards for this voltage/current level.
+<span class="kw">STEP 2:</span> Calculate breaker/fuse rating using Rule CB-001 (NEC 210.20).
+<span class="kw">STEP 3:</span> Determine minimum wire gauge from NEC Table 310.16 (Rule W-001).
+<span class="kw">STEP 4:</span> Calculate voltage drop; verify Rule W-004 (≤3% branch circuit).
+<span class="kw">STEP 5:</span> Size any limiting resistors using Rule R-001 and R-002.
+<span class="kw">STEP 6:</span> Check all capacitor voltage ratings using Rule C-001.
+<span class="kw">STEP 7:</span> Snap all values to nearest standard (E24 for R; NEC 240.6 for breakers).
+<span class="kw">STEP 8:</span> Run ERC: check Rules S-001 to S-010 for violations.
+<span class="kw">STEP 9:</span> Output circuit JSON with sizing_notes and standard_ref for every component.</pre>
+
+<h3>9.3 Worked Example: 5V DC / 4A Continuous Load</h3>
+<pre><span class="cm">// COMPLETE SIZING CHAIN — 5V DC system, 4A continuous</span>
+<span class="kw">STEP 1 — Standards:</span>
+  Domain=ELECTRONICS; V=5V DC &lt; 50V → SELV per IEC 60364-4.
+  Apply IEC 60063 for component values. MIL-STD-975 for derating.
+  NEC 310.16 is advisory (not legally required for SELV systems).
+
+<span class="kw">STEP 2 — Breaker/Fuse (Rule CB-001):</span>
+  I_min = 1.25 × 4A = 5.0A continuous
+  IEC option: 6A miniature fuse (IEC 60127). NEC option: 15A (smallest NEC std).
+  I_cu: verify available fault current at supply → select 6kA min for electronics.
+  STATUS: CALCULATED. standard_ref: NEC 210.20(A) / IEC 60947.
+
+<span class="kw">STEP 3 — Wire gauge (Rule W-001):</span>
+  For 4A DC: 18AWG copper rated 7A at 60°C → adequate. Margin: 7/4 = 1.75×.
+  Note: NEC 310.5 min 14AWG for NEC-governed circuits. SELV = 18AWG acceptable.
+  STATUS: CALCULATED. standard_ref: NEC 310.16 (advisory).
+
+<span class="kw">STEP 4 — Voltage drop check (Rule W-004):</span>
+  18AWG R_per_m = 21.4 mΩ/m. For L=1m:
+  V_drop = 2 × 1 × 4 × 0.0214 = 0.171V = 3.4% of 5V.
+  VIOLATION W-004: exceeds 3% limit. Recommend 16AWG (R=13.4mΩ/m):
+  V_drop = 2 × 1 × 4 × 0.0134 = 0.107V = 2.1%. PASS.
+  STATUS: VERIFIED (with 16AWG). standard_ref: NEC 210.19 FPN.
+
+<span class="kw">STEP 5 — LED resistor (Rule R-001):</span>
+  V_f(red) = 1.8V, I_f = 20mA = 0.020A
+  R = (5V − 1.8V) / 0.020 = 160Ω
+  E24 check: 16 series → 160Ω = 1.6 × 10² ✓ E24 confirmed. SELECT 160Ω.
+  P = 0.020² × 160 = 0.064W → derated: 2× = 0.128W → select 1/4W (0.25W). ✓
+  STATUS: CALCULATED. standard_ref: Rule R-001, R-002.
+
+<span class="kw">STEP 6 — Capacitor (Rule C-001):</span>
+  100µF electrolytic on 5V rail:
+  V_rated_min = 2 × 5V = 10V. Select standard 16V rating. SELECT 16V.
+  100µF is E6 series ✓. Polarity: + terminal to +5V net (Rule C-003) MANDATORY.
+  STATUS: CALCULATED. standard_ref: Rule C-001, IEC 60384.
+
+<span class="kw">STEP 7 — Value snapping:</span>
+  All values confirmed as standard. No snapping required beyond LED resistor.
+
+<span class="kw">STEP 8 — ERC check:</span>
+  S-001 (short circuit): no direct V→GND path. PASS.
+  S-002 (floating nodes): all ports connected. PASS.
+  S-004 (voltage match): all component V_rated ≥ 5V×1.2=6V. PASS.
+  W-004 WARNING: resolved by upgrading to 16AWG.
+  ERC STATUS: PASS with 1 warning (resolved).
+
+<span class="kw">FINAL OUTPUT:</span> JSON circuit object with all sizing_notes and standard_ref fields.
+  violations: []  warnings: ["W-004 resolved by wire upgrade to 16AWG"]</pre>
+</section>
+
+<!-- S10: DELIVERABLES -->
+<section id="s10">
+<div class="sid">SECTION 10 // PHASE STATUS</div>
+<h2>Phase 0 Deliverables Checklist</h2>
+<div class="pgrid">
+  <div class="pitem"><span class="picon">✅</span><div><div class="pname">Standards Catalog</div><div class="pdesc">12 standards with scope and AI relevance mapped</div><span class="pstat done">COMPLETE</span></div></div>
+  <div class="pitem"><span class="picon">✅</span><div><div class="pname">Electrical Theory</div><div class="pdesc">7 fundamental laws, AC theory, 3-phase math</div><span class="pstat done">COMPLETE</span></div></div>
+  <div class="pitem"><span class="picon">✅</span><div><div class="pname">Component Taxonomy</div><div class="pdesc">30+ component types with IEC refs and parameters</div><span class="pstat done">COMPLETE</span></div></div>
+  <div class="pitem"><span class="picon">✅</span><div><div class="pname">Rules Database</div><div class="pdesc">60+ rules; targeting 200+ by Phase 4</div><span class="pstat done">COMPLETE (60+)</span></div></div>
+  <div class="pitem"><span class="picon">✅</span><div><div class="pname">E12/E24/E96 Tables</div><div class="pdesc">Full tables with snapping algorithm defined</div><span class="pstat done">COMPLETE</span></div></div>
+  <div class="pitem"><span class="picon">✅</span><div><div class="pname">AWG Current Rating Table</div><div class="pdesc">NEC 310.16 full table with derating conditions</div><span class="pstat done">COMPLETE</span></div></div>
+  <div class="pitem"><span class="picon">✅</span><div><div class="pname">Standard Breaker List</div><div class="pdesc">All NEC 240.6 standard ratings encoded</div><span class="pstat done">COMPLETE</span></div></div>
+  <div class="pitem"><span class="picon">✅</span><div><div class="pname">JSON Schemas (3)</div><div class="pdesc">Component, Rule, Circuit/Netlist schemas v1.0</div><span class="pstat done">COMPLETE</span></div></div>
+  <div class="pitem"><span class="picon">✅</span><div><div class="pname">LLM Prompt Templates</div><div class="pdesc">System prompt + CoT template + worked example</div><span class="pstat done">COMPLETE</span></div></div>
+  <div class="pitem"><span class="picon">✅</span><div><div class="pname">AWG → mm² Cross-Ref</div><div class="pdesc">AWG to IEC metric wire size conversion table</div><span class="pstat done">COMPLETE</span></div></div>
+  <div class="pitem"><span class="picon">⚙️</span><div><div class="pname">IEC Symbol SVG Library</div><div class="pdesc">Need to render all 1,900 IEC 60617 symbols to SVG</div><span class="pstat partial">IN PROGRESS → Phase 1</span></div></div>
+  <div class="pitem"><span class="picon">⏳</span><div><div class="pname">Motor FLA Tables</div><div class="pdesc">NEC 430.248 (1-ph) and 430.250 (3-ph) full tables</div><span class="pstat todo">TODO → Phase 1</span></div></div>
+  <div class="pitem"><span class="picon">⏳</span><div><div class="pname">NEC Demand Factors</div><div class="pdesc">NEC Article 220 demand factor tables by occupancy</div><span class="pstat todo">TODO → Phase 1</span></div></div>
+  <div class="pitem"><span class="picon">⏳</span><div><div class="pname">Grounding Rules (NEC 250)</div><div class="pdesc">Complete NEC Article 250 grounding and bonding rules</div><span class="pstat todo">TODO → Phase 1</span></div></div>
+</div>
+<div class="alert tip"><strong>NEXT STEP — PHASE 1: DATA PIPELINE</strong>Phase 0 complete. Before starting Phase 1: (1) export Rules Database to JSON file, (2) initialize IEC symbol SVG library, (3) schedule TODO items above for parallel completion during Phase 1 dataset collection work.</div>
+</section>
+
+<!-- GLOSSARY -->
+<section id="sg">
+<div class="sid">APPENDIX A // GLOSSARY</div>
+<h2>Glossary — Terms for AI/LLM Context</h2>
+<div class="tbl"><table>
+<thead><tr><th>TERM</th><th>DEFINITION</th></tr></thead>
+<tbody>
+<tr><td>Ampacity</td><td>Maximum continuous current a conductor can carry without exceeding its temperature rating. Defined in NEC Table 310.16 (US) or IEC 60364 (international).</td></tr>
+<tr><td>AWG</td><td>American Wire Gauge. Inverse logarithmic scale: lower number = thicker wire = higher ampacity. 14AWG=2.08mm dia, 12AWG=2.05mm², 10AWG=5.26mm².</td></tr>
+<tr><td>Branch Circuit</td><td>The circuit between the last overcurrent protective device (breaker/fuse) and the connected load(s). Governed by NEC Article 210.</td></tr>
+<tr><td>Continuous Load</td><td>Load expected to operate at maximum current for 3 or more consecutive hours per NEC Article 100. Requires 125% sizing factor for breakers and conductors.</td></tr>
+<tr><td>CoT</td><td>Chain-of-Thought. Prompting technique requiring LLMs to show intermediate reasoning steps before final answers. Mandatory for all sizing tasks in this system.</td></tr>
+<tr><td>ERC</td><td>Electrical Rules Check. Automated system that verifies a circuit conforms to all design rules. Analogous to DRC (Design Rule Check) in PCB design tools.</td></tr>
+<tr><td>FLA</td><td>Full Load Amperes. The rated operating current drawn by a motor at full mechanical load. Found on motor nameplate or from NEC Tables 430.248/430.250.</td></tr>
+<tr><td>GND / PE</td><td>Ground / Protective Earth. GND = circuit reference (0V). PE = safety ground bonded to earth electrode. Must not be confused in circuit design.</td></tr>
+<tr><td>I_cu</td><td>Ultimate breaking capacity in kiloamperes (kA). Maximum fault current a circuit breaker can interrupt without damage. Must exceed available fault current.</td></tr>
+<tr><td>IEC</td><td>International Electrotechnical Commission. Issues IEC 60617 (symbols), IEC 60947 (switchgear), IEC 60364 (installations), IEC 60063 (E-series) standards.</td></tr>
+<tr><td>KCL</td><td>Kirchhoff's Current Law. The algebraic sum of all currents at a node equals zero. Used to verify current balance and detect floating/disconnected nodes.</td></tr>
+<tr><td>KVL</td><td>Kirchhoff's Voltage Law. The algebraic sum of voltages around any closed loop equals zero. Used to verify voltage consistency and detect conflicts.</td></tr>
+<tr><td>kVA</td><td>Kilovolt-Ampere. Unit of apparent power S = V×I [VA]. kVA = kW / PF. Used for transformer and generator sizing. Does not equal kW unless PF = 1.0.</td></tr>
+<tr><td>LV / MV / HV</td><td>Low Voltage ≤1000V AC, Medium Voltage 1–36kV, High Voltage &gt;36kV per IEC 60038 classification. Different standards, protection schemes, and safety rules apply.</td></tr>
+<tr><td>MCB</td><td>Miniature Circuit Breaker. Low-voltage thermal-magnetic breaker for branch circuits. Trip classes B (3–5×I_n), C (5–10×I_n), D (10–20×I_n) for different inrush profiles.</td></tr>
+<tr><td>NEC</td><td>National Electrical Code (NFPA 70). The USA legal standard for all electrical installations. 2023 edition is current. Adopted as law by most US jurisdictions.</td></tr>
+<tr><td>Netlist</td><td>Text-format circuit description listing components (with values and reference designators) and the nets connecting them. SPICE is the standard netlist format.</td></tr>
+<tr><td>OCPD</td><td>Overcurrent Protective Device. Any breaker or fuse that interrupts current exceeding its rated value to protect conductors and equipment.</td></tr>
+<tr><td>One-Line Diagram</td><td>Single-Line Diagram (SLD). A single conductor represents all three phases of a power system. Standard industrial power documentation format.</td></tr>
+<tr><td>PF</td><td>Power Factor = real power (W) / apparent power (VA) = cos(θ). Ranges 0 to 1. Typical industrial: 0.8. Unity PF = purely resistive load.</td></tr>
+<tr><td>RAG</td><td>Retrieval-Augmented Generation. AI technique where LLMs retrieve relevant document chunks (e.g., NEC sections) before generating answers. Used in Phase 4 rules engine.</td></tr>
+<tr><td>SELV</td><td>Safety Extra-Low Voltage per IEC 60364-4: ≤50V AC RMS or ≤120V DC ripple-free. Must be isolated from mains. Electronics domain circuits typically SELV.</td></tr>
+<tr><td>SPICE</td><td>Simulation Program with Integrated Circuit Emphasis. Standard netlist format (.cir/.sp files) for circuit simulation. Output format target for the AI system.</td></tr>
+<tr><td>VCC / VDD</td><td>Supply voltage labels. VCC = collector supply (BJT-era), VDD = drain supply (FET-era). Both refer to the positive supply rail in electronics schematics.</td></tr>
+<tr><td>Z_sc%</td><td>Short-circuit impedance of a transformer expressed as percentage of rated impedance. Determines available fault current on secondary. Typical: 4–6% for distribution transformers.</td></tr>
+</tbody></table></div>
+</section>
+
+</div><!-- .content -->
+</main>
+</div><!-- .page-wrap -->
+
+<script>
+// Sidebar search/filter
+document.getElementById('ns').addEventListener('input', function() {
+  var q = this.value.toLowerCase();
+  document.querySelectorAll('nav a').forEach(function(a) {
+    a.style.display = (a.textContent.toLowerCase().includes(q) || q === '') ? 'block' : 'none';
+  });
+  document.querySelectorAll('.nav-sep').forEach(function(s) { s.style.display = q ? 'none' : 'block'; });
+});
+
+// Active nav highlight on scroll
+var sections = document.querySelectorAll('section[id], div[id]');
+var navLinks = document.querySelectorAll('nav a');
+window.addEventListener('scroll', function() {
+  var scrollY = window.scrollY + 120;
+  sections.forEach(function(s) {
+    if (scrollY >= s.offsetTop && scrollY < s.offsetTop + s.offsetHeight) {
+      navLinks.forEach(function(l) {
+        l.classList.toggle('active', l.getAttribute('href') === '#' + s.id);
+      });
+    }
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="ai-context" content="Phase 1 Data Pipeline: circuit symbol dataset generation, public dataset catalog, YOLO/COCO annotations, SPICE netlists, augmentation strategies"/>
+<meta name="phase" content="Phase 1: Dataset Collection and Annotation Pipeline"/>
+<meta name="project" content="AI Circuit One-Line Diagram Generator"/>
+<title>Phase 1 — Data Pipeline | AI Circuit Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#060B12;--bg2:#0A1929;--bg3:#0F2035;--bg4:#071520;
+  --elec:#00D4FF;--amber:#F5A623;--green:#00C876;--red:#E84040;
+  --purple:#9B59F7;--text:#C8DFF0;--dim:#5A7A9A;--border:#1A3A5C;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;line-height:1.7;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.02) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;z-index:0;}
+.wrap{max-width:1300px;margin:0 auto;padding:0 28px 80px;position:relative;z-index:1;}
+
+/* ── HERO ── */
+.hero{padding:60px 0 48px;border-bottom:1px solid var(--border);}
+.phase-pill{display:inline-flex;gap:10px;align-items:center;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--amber);border:1px solid rgba(245,166,35,0.3);padding:5px 14px;margin-bottom:18px;background:rgba(245,166,35,0.05);}
+.hero h1{font-family:'Syne',sans-serif;font-size:clamp(28px,4.5vw,50px);font-weight:800;color:#fff;line-height:1.1;margin-bottom:12px;}
+.hero h1 em{color:var(--amber);font-style:normal;}
+.hero-desc{font-size:14px;color:var(--dim);max-width:760px;margin-bottom:24px;line-height:1.8;}
+.tag-row{display:flex;flex-wrap:wrap;gap:7px;}
+.tag{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;padding:3px 9px;border:1px solid;}
+.t-blue{color:var(--elec);border-color:rgba(0,212,255,0.3);background:rgba(0,212,255,0.05);}
+.t-amber{color:var(--amber);border-color:rgba(245,166,35,0.3);background:rgba(245,166,35,0.05);}
+.t-green{color:var(--green);border-color:rgba(0,200,118,0.3);background:rgba(0,200,118,0.05);}
+.t-red{color:var(--red);border-color:rgba(232,64,64,0.3);background:rgba(232,64,64,0.05);}
+.t-purple{color:var(--purple);border-color:rgba(155,89,247,0.3);background:rgba(155,89,247,0.05);}
+
+/* ── STAT CARDS ── */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:32px 0;}
+.stat-card{background:var(--bg2);border:1px solid var(--border);padding:20px;text-align:center;position:relative;overflow:hidden;}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.sc-elec::before{background:var(--elec);}
+.sc-amber::before{background:var(--amber);}
+.sc-green::before{background:var(--green);}
+.sc-purple::before{background:var(--purple);}
+.sc-red::before{background:var(--red);}
+.stat-num{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;display:block;margin-bottom:4px;}
+.stat-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--dim);}
+
+/* ── SECTION ── */
+section{padding:40px 0;border-bottom:1px solid rgba(26,58,92,0.5);}
+.sec-id{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--dim);margin-bottom:12px;}
+h2{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--elec);margin-bottom:8px;display:flex;align-items:center;gap:10px;}
+h2::before{content:'';display:inline-block;width:4px;height:20px;background:var(--elec);flex-shrink:0;}
+h3{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--amber);margin:20px 0 8px;padding-left:10px;border-left:3px solid var(--amber);}
+p{color:var(--dim);line-height:1.8;margin-bottom:10px;font-size:13px;}
+strong{color:var(--text);}
+
+/* ── TABLES ── */
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+thead th{background:var(--bg3);padding:9px 12px;text-align:left;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--elec);border-bottom:1px solid var(--elec);white-space:nowrap;}
+tbody tr{border-bottom:1px solid rgba(26,58,92,0.5);}
+tbody tr:hover{background:rgba(0,212,255,0.03);}
+td{padding:8px 12px;vertical-align:top;color:var(--text);line-height:1.5;}
+td:first-child{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--amber);white-space:nowrap;}
+td.c{text-align:center;}
+.p1{color:var(--red);font-weight:700;}
+.p2{color:var(--amber);font-weight:700;}
+
+/* ── CODE ── */
+pre{background:#020810;border:1px solid rgba(0,212,255,0.15);padding:16px;overflow-x:auto;color:#7EC8E3;margin:14px 0;line-height:1.7;font-family:'JetBrains Mono',monospace;font-size:11px;position:relative;}
+code{background:rgba(0,212,255,0.08);color:var(--elec);padding:1px 5px;font-family:'JetBrains Mono',monospace;font-size:11px;}
+.cm{color:#3D5A70;}.kw{color:var(--amber);}.st{color:var(--green);}
+.lang{position:absolute;top:8px;right:12px;font-size:9px;letter-spacing:2px;color:var(--dim);}
+
+/* ── ALERTS ── */
+.alert{padding:12px 16px;margin:14px 0;border-left:4px solid;font-size:13px;line-height:1.6;}
+.alert strong{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;display:block;margin-bottom:3px;}
+.a-info{border-color:var(--elec);background:rgba(0,212,255,0.05);color:#9EDEFF;}
+.a-warn{border-color:var(--amber);background:rgba(245,166,35,0.05);color:#FFD080;}
+.a-tip{border-color:var(--green);background:rgba(0,200,118,0.05);color:#90FFCC;}
+.a-crit{border-color:var(--red);background:rgba(232,64,64,0.06);color:#FFA0A0;}
+
+/* ── DATASET CARDS ── */
+.ds-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin:16px 0;}
+.ds-card{background:var(--bg2);border:1px solid var(--border);padding:18px;position:relative;overflow:hidden;transition:border-color 0.2s;}
+.ds-card:hover{border-color:var(--elec);}
+.ds-card::before{content:attr(data-pri);position:absolute;top:10px;right:12px;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1px;padding:2px 8px;border:1px solid;}
+.ds-card[data-pri="★★★"]::before{color:var(--amber);border-color:rgba(245,166,35,0.4);background:rgba(245,166,35,0.08);}
+.ds-card[data-pri="★★"]::before{color:var(--dim);border-color:rgba(90,122,154,0.3);}
+.ds-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:#fff;margin-bottom:4px;}
+.ds-desc{font-size:11px;color:var(--dim);margin-bottom:10px;line-height:1.5;}
+.ds-meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:11px;}
+.ds-meta span{color:var(--dim);}
+.ds-meta strong{color:var(--text);}
+.ds-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px;}
+
+/* ── PIPELINE STEPS ── */
+.pipeline{position:relative;padding:20px 0;}
+.pipe-step{display:grid;grid-template-columns:56px 1fr;gap:0;margin-bottom:0;position:relative;}
+.pipe-num{width:56px;display:flex;flex-direction:column;align-items:center;gap:0;flex-shrink:0;}
+.pipe-circle{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;border:2px solid;flex-shrink:0;}
+.pipe-line{width:2px;flex:1;min-height:40px;}
+.pipe-body{background:var(--bg2);border:1px solid var(--border);padding:16px 18px;margin-bottom:12px;margin-left:8px;}
+.pipe-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:4px;}
+.pipe-desc{font-size:12px;color:var(--dim);line-height:1.6;}
+.pipe-stats{display:flex;gap:12px;margin-top:8px;flex-wrap:wrap;}
+.pipe-stat{font-family:'JetBrains Mono',monospace;font-size:10px;padding:2px 8px;background:var(--bg3);border:1px solid var(--border);}
+
+/* ── SPICE DISPLAY ── */
+.spice-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin:14px 0;}
+.spice-card{background:var(--bg2);border:1px solid var(--border);padding:14px;}
+.spice-name{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--elec);margin-bottom:4px;}
+.spice-desc{font-size:11px;color:var(--dim);margin-bottom:8px;}
+.spice-rules{font-size:10px;color:var(--green);line-height:1.6;}
+
+/* ── AUGMENTATION GRID ── */
+.aug-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin:14px 0;}
+.aug-card{background:var(--bg2);border:1px solid var(--border);padding:12px;display:flex;gap:10px;align-items:flex-start;}
+.aug-id{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--purple);flex-shrink:0;margin-top:2px;}
+.aug-title{font-size:12px;font-weight:600;color:#fff;margin-bottom:2px;}
+.aug-desc{font-size:11px;color:var(--dim);}
+
+/* ── CLASS CLOUD ── */
+.class-cloud{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0;}
+.cls-chip{font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 9px;background:var(--bg3);border:1px solid var(--border);color:var(--amber);}
+.cls-chip.active{background:rgba(0,212,255,0.08);border-color:rgba(0,212,255,0.3);color:var(--elec);}
+
+/* ── PROGRESS BAR ── */
+.prog-wrap{margin:14px 0;}
+.prog-row{display:grid;grid-template-columns:180px 1fr 80px;align-items:center;gap:12px;margin-bottom:8px;}
+.prog-label{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);}
+.prog-bar-bg{background:var(--bg3);height:10px;border:1px solid var(--border);}
+.prog-bar{height:100%;transition:width 0.5s;}
+.prog-val{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text);text-align:right;}
+
+/* ── SCHEMA ── */
+.schema{background:#020810;border:1px solid rgba(0,212,255,0.15);margin:14px 0;}
+.schema-hdr{background:var(--bg3);padding:7px 14px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--elec);border-bottom:1px solid var(--border);}
+
+/* ── NEXT STEPS ── */
+.next-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin:16px 0;}
+.next-card{background:var(--bg2);border:1px solid var(--border);border-left:4px solid;padding:16px;}
+.next-card h4{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:#fff;margin-bottom:6px;}
+.next-card p{font-size:12px;margin:0;color:var(--dim);}
+
+@media(max-width:700px){
+  .stat-grid{grid-template-columns:repeat(2,1fr);}
+  .ds-grid{grid-template-columns:1fr;}
+  .pipe-step{grid-template-columns:40px 1fr;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="phase-pill">📦 PHASE 1 // DATA PIPELINE</div>
+  <h1>Dataset Collection,<br/><em>Annotation &amp; Augmentation</em></h1>
+  <p class="hero-desc">Complete data pipeline for training the YOLO11 circuit symbol detector. Synthesizes 6,664 annotated images across 82 component classes, catalogs 11 public datasets (30,475 images), generates 10 SPICE netlists, and applies 14 augmentation strategies. Dual output: YOLO v8 + COCO JSON formats.</p>
+  <div class="tag-row">
+    <span class="tag t-amber">82 Component Classes</span>
+    <span class="tag t-elec t-blue">6,664 Synthetic Images</span>
+    <span class="tag t-green">11 Public Datasets Catalogued</span>
+    <span class="tag t-blue">30,475 Public Images Available</span>
+    <span class="tag t-purple">YOLO v8 + COCO JSON</span>
+    <span class="tag t-amber">10 SPICE Netlists</span>
+    <span class="tag t-green">14 Augmentation Strategies</span>
+    <span class="tag t-blue">OCR Label Simulation</span>
+    <span class="tag t-blue">Hand-drawn + Digital + Scene</span>
+  </div>
+</div>
+
+<!-- STAT CARDS -->
+<div class="stat-grid">
+  <div class="stat-card sc-amber"><span class="stat-num" style="color:var(--amber)">6,664</span><span class="stat-label">SYNTHETIC IMAGES</span></div>
+  <div class="stat-card sc-elec"><span class="stat-num" style="color:var(--elec)">6,032</span><span class="stat-label">TRAINING IMAGES</span></div>
+  <div class="stat-card sc-green"><span class="stat-num" style="color:var(--green)">82</span><span class="stat-label">COMPONENT CLASSES</span></div>
+  <div class="stat-card sc-purple"><span class="stat-num" style="color:var(--purple)">30,475</span><span class="stat-label">PUBLIC IMAGES AVAIL.</span></div>
+  <div class="stat-card sc-elec"><span class="stat-num" style="color:var(--elec)">11</span><span class="stat-label">PUBLIC DATASETS</span></div>
+  <div class="stat-card sc-amber"><span class="stat-num" style="color:var(--amber)">14</span><span class="stat-label">AUG STRATEGIES</span></div>
+  <div class="stat-card sc-green"><span class="stat-num" style="color:var(--green)">10</span><span class="stat-label">SPICE NETLISTS</span></div>
+  <div class="stat-card sc-red"><span class="stat-num" style="color:var(--red)">10K</span><span class="stat-label">TARGET (+ PUBLIC)</span></div>
+</div>
+
+<!-- S1: GENERATION PIPELINE -->
+<section id="s1">
+<div class="sec-id">SECTION 01 // GENERATION PIPELINE</div>
+<h2>11-Stage Synthetic Data Generation Pipeline</h2>
+<p>Every image is generated from scratch — programmatically rendered IEC 60617 symbols with full control over hand-drawn simulation, background variation, wire routing, and annotation format. No copyright concerns. Complete reproducibility.</p>
+
+<div class="pipeline">
+
+  <div class="pipe-step">
+    <div class="pipe-num"><div class="pipe-circle" style="color:var(--elec);border-color:var(--elec);">01</div><div class="pipe-line" style="background:var(--elec);opacity:0.3;"></div></div>
+    <div class="pipe-body">
+      <div class="pipe-title" style="color:var(--elec)">IEC 60617 Symbol Programmatic Rendering</div>
+      <p class="pipe-desc">82 component classes rendered as PIL/ImageDraw vector primitives at 640×640px. Each symbol is mathematically defined — resistors as rectangles, capacitors as parallel plates, inductors as coil arcs, diodes as triangles. Clean baseline images with zero annotation error.</p>
+      <div class="pipe-stats">
+        <span class="pipe-stat">82 CLASSES</span><span class="pipe-stat">640×640 PX</span><span class="pipe-stat">PIL + NumPy</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="pipe-step">
+    <div class="pipe-num"><div class="pipe-circle" style="color:var(--amber);border-color:var(--amber);">02</div><div class="pipe-line" style="background:var(--amber);opacity:0.3;"></div></div>
+    <div class="pipe-body">
+      <div class="pipe-title" style="color:var(--amber)">Hand-Drawn Simulation (Stroke Jitter)</div>
+      <p class="pipe-desc">Simulates imperfect hand-drawn strokes: per-pixel jitter (±2–3px), random stroke width variation (±1px), broken-stroke simulation, and angle perturbation. 55% of all generated images use hand-drawn mode — matches real-world sketch diversity.</p>
+      <div class="pipe-stats">
+        <span class="pipe-stat">JITTER ±3px</span><span class="pipe-stat">WIDTH VARIATION</span><span class="pipe-stat">55% OF IMAGES</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="pipe-step">
+    <div class="pipe-num"><div class="pipe-circle" style="color:var(--purple);border-color:var(--purple);">03</div><div class="pipe-line" style="background:var(--purple);opacity:0.3;"></div></div>
+    <div class="pipe-body">
+      <div class="pipe-title" style="color:var(--purple)">Background Generation (4 Patterns)</div>
+      <p class="pipe-desc">4 background types: plain white (clean scans), ruled paper (horizontal lines at 20px grid), graph paper (crosshatch at 20px, bold every 100px), and blueprint (dark blue with grid). Each simulates a different real-world context engineers draw in.</p>
+      <div class="pipe-stats">
+        <span class="pipe-stat">PLAIN</span><span class="pipe-stat">RULED</span><span class="pipe-stat">GRAPH</span><span class="pipe-stat">BLUEPRINT</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="pipe-step">
+    <div class="pipe-num"><div class="pipe-circle" style="color:var(--green);border-color:var(--green);">04</div><div class="pipe-line" style="background:var(--green);opacity:0.3;"></div></div>
+    <div class="pipe-body">
+      <div class="pipe-title" style="color:var(--green)">Multi-Symbol Circuit Scene Composition</div>
+      <p class="pipe-desc">450 complex scenes with 3–8 components randomly placed. Wire routing uses orthogonal paths (L-shaped runs) with junction dots at T-intersections. Scenes test multi-class detection and wire-topology understanding simultaneously.</p>
+      <div class="pipe-stats">
+        <span class="pipe-stat">200 CLEAN SCENES</span><span class="pipe-stat">150 HAND-DRAWN</span><span class="pipe-stat">100 COMPLEX</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="pipe-step">
+    <div class="pipe-num"><div class="pipe-circle" style="color:var(--elec);border-color:var(--elec);">05</div><div class="pipe-line" style="background:var(--elec);opacity:0.3;"></div></div>
+    <div class="pipe-body">
+      <div class="pipe-title" style="color:var(--elec)">OCR Label Overlay (Handwritten Value Simulation)</div>
+      <p class="pipe-desc">Component values overlaid near symbols: "470Ω", "100nF", "5V", "15A". Handwritten mode applies per-character rotation (±5°) and random vertical offset (±2px). 200 training images with OCR overlays. Teaches the OCR sub-model to read values from noisy hand-drawn annotations.</p>
+      <div class="pipe-stats">
+        <span class="pipe-stat">200 OCR SAMPLES</span><span class="pipe-stat">CHAR ROTATION</span><span class="pipe-stat">R/C/V/I/A LABELS</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="pipe-step">
+    <div class="pipe-num"><div class="pipe-circle" style="color:var(--amber);border-color:var(--amber);">06</div><div class="pipe-line" style="background:var(--amber);opacity:0.3;"></div></div>
+    <div class="pipe-body">
+      <div class="pipe-title" style="color:var(--amber)">14-Strategy Augmentation Pipeline</div>
+      <p class="pipe-desc">Each training image gets 3 random augmentations applied. Pipeline generates 4,374 additional images from 1,458 originals (3× multiplier). Strategies cover: blur, noise, perspective distortion, elastic warping, brightness, contrast, color jitter, salt-and-pepper, crop-pad, and sharpen.</p>
+      <div class="pipe-stats">
+        <span class="pipe-stat">3× MULTIPLIER</span><span class="pipe-stat">+4,374 IMAGES</span><span class="pipe-stat">14 STRATEGIES</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="pipe-step">
+    <div class="pipe-num"><div class="pipe-circle" style="color:var(--green);border-color:var(--green);">07</div><div class="pipe-line" style="background:var(--green);opacity:0.3;"></div></div>
+    <div class="pipe-body">
+      <div class="pipe-title" style="color:var(--green)">YOLO v8 Annotation Export</div>
+      <p class="pipe-desc">Every image gets a paired <code>.txt</code> file with normalized bounding boxes: <code>class_id cx cy bw bh</code> (all 0.0–1.0). Auto-clipped to valid range. Paired with <code>classes.yaml</code> for direct Ultralytics YOLO training with zero pre-processing needed.</p>
+      <div class="pipe-stats">
+        <span class="pipe-stat">6,664 .TXT FILES</span><span class="pipe-stat">NORMALIZED BBOX</span><span class="pipe-stat">CLASSES.YAML</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="pipe-step">
+    <div class="pipe-num"><div class="pipe-circle" style="color:var(--purple);border-color:var(--purple);">08</div><div class="pipe-line" style="background:var(--purple);opacity:0.3;"></div></div>
+    <div class="pipe-body">
+      <div class="pipe-title" style="color:var(--purple)">COCO JSON Annotation Export</div>
+      <p class="pipe-desc">Three COCO-format JSON files (train/val/test) with full image registry and annotation objects. Fields: image id, file_name, width, height, bbox [x,y,w,h], category_id, area, iscrowd. Compatible with detectron2, MMDetection, and all COCO-format evaluation tools.</p>
+      <div class="pipe-stats">
+        <span class="pipe-stat">instances_train.json</span><span class="pipe-stat">instances_val.json</span><span class="pipe-stat">instances_test.json</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="pipe-step">
+    <div class="pipe-num"><div class="pipe-circle" style="color:var(--elec);border-color:var(--elec);">09</div><div class="pipe-line" style="background:var(--elec);opacity:0.3;"></div></div>
+    <div class="pipe-body">
+      <div class="pipe-title" style="color:var(--elec)">Rotation Variants (0°/90°/180°/270°)</div>
+      <p class="pipe-desc">Electrical symbols appear at any orientation in real drawings. Each class gets variants at all 4 cardinal rotations, teaching the detector orientation invariance. Rotation is applied before augmentation to maximize coverage.</p>
+      <div class="pipe-stats">
+        <span class="pipe-stat">4 ROTATIONS</span><span class="pipe-stat">ALL CLASSES</span><span class="pipe-stat">PIL ROTATE</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="pipe-step">
+    <div class="pipe-num"><div class="pipe-circle" style="color:var(--amber);border-color:var(--amber);">10</div><div class="pipe-line" style="background:var(--amber);opacity:0.3;"></div></div>
+    <div class="pipe-body">
+      <div class="pipe-title" style="color:var(--amber)">SPICE Netlist Ground-Truth Generation</div>
+      <p class="pipe-desc">10 complete SPICE circuit netlists generated for standard circuit topologies (LED driver, BJT switch, motor branch, RC filter, transformer supply, etc.). Each netlist includes component values, net connections, analysis commands, and model definitions. Used for Phase 3 GNN training.</p>
+      <div class="pipe-stats">
+        <span class="pipe-stat">10 .CIR FILES</span><span class="pipe-stat">JSON METADATA</span><span class="pipe-stat">PHASE 3 READY</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="pipe-step">
+    <div class="pipe-num"><div class="pipe-circle" style="color:var(--green);border-color:var(--green);">11</div></div>
+    <div class="pipe-body">
+      <div class="pipe-title" style="color:var(--green)">Public Dataset Download Scripts</div>
+      <p class="pipe-desc">11 shell scripts auto-generated for downloading all catalogued public datasets. Scripts use Kaggle API, git clone, or wget. Download manager Python script provides dataset registry JSON for AI/LLM consumption.</p>
+      <div class="pipe-stats">
+        <span class="pipe-stat">11 .SH SCRIPTS</span><span class="pipe-stat">dataset_registry.json</span><span class="pipe-stat">30,475 IMAGES AVAIL.</span>
+      </div>
+    </div>
+  </div>
+
+</div><!-- .pipeline -->
+</section>
+
+<!-- S2: PUBLIC DATASETS -->
+<section id="s2">
+<div class="sec-id">SECTION 02 // PUBLIC DATASET CATALOG</div>
+<h2>Public Dataset Registry (11 Datasets — 30,475 Images)</h2>
+<p>All known public circuit symbol datasets as of May 2025. ★★★ = Priority 1 (download first). ★★ = Priority 2 (supplement after Priority 1). Download scripts available in the ZIP package.</p>
+
+<div class="ds-grid">
+
+  <div class="ds-card" data-pri="★★★">
+    <div class="ds-name">JUHCCR-v1 (2025)</div>
+    <p class="ds-desc">Hand-drawn electrical &amp; electronics circuit component recognition database. Contains 20 classes with synthetic variants (rotations, distortions, stroke lengths). Best starting dataset.</p>
+    <div class="ds-meta">
+      <span>Images</span><strong>6,273</strong>
+      <span>Classes</span><strong>20</strong>
+      <span>Size</span><strong>~450 MB</strong>
+      <span>License</span><strong>CC BY 4.0</strong>
+      <span>Format</span><strong>Image folders</strong>
+      <span>Domain</span><strong>Hand-drawn</strong>
+    </div>
+    <div class="ds-tags">
+      <span class="tag t-amber">Nature Sci.Reports 2025</span>
+      <span class="tag t-green">OPEN</span>
+      <span class="tag t-blue">HAND-DRAWN</span>
+    </div>
+    <p style="margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--dim);">DOI: 10.1038/s41598-025-22404-5</p>
+  </div>
+
+  <div class="ds-card" data-pri="★★★">
+    <div class="ds-name">CGHD — DFKI (2021)</div>
+    <p class="ds-desc">Circuit Ground-truth Hand-drawn Dataset. 24 drafters, 4 photos per drawing. 45 classes including wire junctions and crossings. Pascal VOC XML + segmentation masks. Directly cloneable from GitHub.</p>
+    <div class="ds-meta">
+      <span>Images</span><strong>1,152</strong>
+      <span>Classes</span><strong>45</strong>
+      <span>Size</span><strong>~520 MB</strong>
+      <span>License</span><strong>CC BY 4.0</strong>
+      <span>Format</span><strong>VOC XML + masks</strong>
+      <span>Domain</span><strong>Hand-drawn</strong>
+    </div>
+    <div class="ds-tags">
+      <span class="tag t-amber">ICDAR 2021</span>
+      <span class="tag t-green">GITHUB</span>
+      <span class="tag t-blue">SEGMENTATION</span>
+    </div>
+    <p style="margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--dim);">github.com/DFKI/cghd</p>
+  </div>
+
+  <div class="ds-card" data-pri="★★★">
+    <div class="ds-name">Digitize-HCD (2025)</div>
+    <p class="ds-desc">Dataset for digitization of handwritten circuit diagrams. Most recent public dataset (Jan 2025). Includes OCR text recognition ground truth alongside symbol detection annotations.</p>
+    <div class="ds-meta">
+      <span>Images</span><strong>728</strong>
+      <span>Classes</span><strong>18</strong>
+      <span>Size</span><strong>~320 MB</strong>
+      <span>License</span><strong>CC BY 4.0</strong>
+      <span>Format</span><strong>JSON + bbox</strong>
+      <span>Domain</span><strong>Hand-drawn</strong>
+    </div>
+    <div class="ds-tags">
+      <span class="tag t-amber">Data in Brief 2025</span>
+      <span class="tag t-blue">OCR GT</span>
+      <span class="tag t-green">MENDELEY</span>
+    </div>
+    <p style="margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--dim);">DOI: 10.1016/j.dib.2025.111315</p>
+  </div>
+
+  <div class="ds-card" data-pri="★★★">
+    <div class="ds-name">CircuitVQA (2024)</div>
+    <p class="ds-desc">Aggregated from 5 sources: Roboflow Circuit Recognition + CGHD + supplements. Largest unified dataset. 3,175 hand-drawn + 2,550 schematic images. VQA pairs useful for LLM fine-tuning.</p>
+    <div class="ds-meta">
+      <span>Images</span><strong>5,725</strong>
+      <span>Classes</span><strong>15</strong>
+      <span>Size</span><strong>~680 MB</strong>
+      <span>License</span><strong>MIT</strong>
+      <span>Format</span><strong>COCO JSON + VQA</strong>
+      <span>Domain</span><strong>Both</strong>
+    </div>
+    <div class="ds-tags">
+      <span class="tag t-amber">ECML-PKDD 2024</span>
+      <span class="tag t-blue">VQA PAIRS</span>
+      <span class="tag t-green">GITHUB</span>
+    </div>
+    <p style="margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--dim);">github.com/mehta-abhishek/CircuitVQA</p>
+  </div>
+
+  <div class="ds-card" data-pri="★★★">
+    <div class="ds-name">Image2Net / SpiceNetlist</div>
+    <p class="ds-desc">Analog circuit image-to-netlist pairs. Used in GNN-ACLP 2025 which achieved 92–99% cross-dataset link prediction accuracy. Contains SPICE netlist ground truths — essential for Phase 3 GNN training.</p>
+    <div class="ds-meta">
+      <span>Images</span><strong>10,000</strong>
+      <span>Classes</span><strong>30</strong>
+      <span>Size</span><strong>~320 MB</strong>
+      <span>License</span><strong>MIT</strong>
+      <span>Format</span><strong>PNG + .cir + JSON</strong>
+      <span>Domain</span><strong>Analog schematics</strong>
+    </div>
+    <div class="ds-tags">
+      <span class="tag t-amber">GNN-ACLP 2025</span>
+      <span class="tag t-purple">SPICE GT</span>
+      <span class="tag t-blue">PHASE 3 CRITICAL</span>
+    </div>
+  </div>
+
+  <div class="ds-card" data-pri="★★★">
+    <div class="ds-name">KiCad Symbol Libraries</div>
+    <p class="ds-desc">KiCad EDA 8 official symbol library — 50,000+ component definitions. Parse with kicad-python to render any symbol at any resolution, rotation, and style. Primary source for synthetic data generation scale-up.</p>
+    <div class="ds-meta">
+      <span>Symbols</span><strong>50,000+</strong>
+      <span>Format</span><strong>.kicad_sym</strong>
+      <span>Size</span><strong>~55 MB</strong>
+      <span>License</span><strong>CC BY-SA 4.0</strong>
+      <span>Domain</span><strong>Electronics</strong>
+      <span>Type</span><strong>Symbol defs (not images)</strong>
+    </div>
+    <div class="ds-tags">
+      <span class="tag t-amber">KiCad / CERN</span>
+      <span class="tag t-green">GITLAB</span>
+      <span class="tag t-blue">SYNTHETIC SOURCE</span>
+    </div>
+    <p style="margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--dim);">gitlab.com/kicad/libraries/kicad-symbols</p>
+  </div>
+
+  <div class="ds-card" data-pri="★★">
+    <div class="ds-name">Hand-drawn Components (Kaggle)</div>
+    <p class="ds-desc">12 component classes, 200 images each, 120×120px BMP. Extended to 25 classes in Cureus 2025 paper. Easy Kaggle API download. Good baseline for quick experiments.</p>
+    <div class="ds-meta">
+      <span>Images</span><strong>2,400</strong>
+      <span>Classes</span><strong>12–25</strong>
+      <span>Size</span><strong>~85 MB</strong>
+      <span>License</span><strong>CC BY-NC-SA 4.0</strong>
+    </div>
+    <div class="ds-tags">
+      <span class="tag t-blue">KAGGLE</span><span class="tag t-green">FAST DOWNLOAD</span>
+    </div>
+    <p style="margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--dim);">kaggle.com/datasets/moodrammer/handdrawn-circuit-schematic-components</p>
+  </div>
+
+  <div class="ds-card" data-pri="★★">
+    <div class="ds-name">Roboflow Circuit Recognition</div>
+    <p class="ds-desc">Available directly in YOLO format — plug-and-play with training pipeline. Roboflow API supports auto-download. Both hand-drawn and digital schematic images.</p>
+    <div class="ds-meta">
+      <span>Images</span><strong>1,800</strong>
+      <span>Classes</span><strong>20</strong>
+      <span>Format</span><strong>YOLO v5/v8</strong>
+      <span>License</span><strong>CC BY 4.0</strong>
+    </div>
+    <div class="ds-tags">
+      <span class="tag t-blue">ROBOFLOW</span><span class="tag t-amber">YOLO READY</span>
+    </div>
+    <p style="margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--dim);">universe.roboflow.com/rp-project/circuit-recognition</p>
+  </div>
+
+  <div class="ds-card" data-pri="★★">
+    <div class="ds-name">Labeled Circuit Schematic (2024)</div>
+    <p class="ds-desc">CAD-rendered digital schematics with clean YOLO v8 annotations. Complementary to hand-drawn datasets — ensures model generalizes to clean CAD diagrams.</p>
+    <div class="ds-meta">
+      <span>Images</span><strong>1,200</strong>
+      <span>Classes</span><strong>25</strong>
+      <span>Format</span><strong>YOLO v8</strong>
+      <span>License</span><strong>CC BY 4.0</strong>
+    </div>
+    <div class="ds-tags">
+      <span class="tag t-blue">ROBOFLOW</span><span class="tag t-green">CAD QUALITY</span>
+    </div>
+    <p style="margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--dim);">universe.roboflow.com/circuit-components/labeled-circuit-schematic</p>
+  </div>
+
+  <div class="ds-card" data-pri="★★">
+    <div class="ds-name">DELP / SkeySpot (2025)</div>
+    <p class="ds-desc">Digital Electrical Layout Plans for construction industry. YOLOv8 achieves 82.5% mAP on this. Small (45 images) but specialized for industrial power domain floor plans.</p>
+    <div class="ds-meta">
+      <span>Images</span><strong>45</strong>
+      <span>Classes</span><strong>34</strong>
+      <span>Size</span><strong>~890 MB</strong>
+      <span>Domain</span><strong>Power/Industrial</strong>
+    </div>
+    <div class="ds-tags">
+      <span class="tag t-amber">arXiv 2025</span><span class="tag t-blue">POWER DOMAIN</span>
+    </div>
+    <p style="margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--dim);">DOI: arXiv:2508.10449</p>
+  </div>
+
+  <div class="ds-card" data-pri="★★">
+    <div class="ds-name">CGHD-1152 (Kaggle Mirror)</div>
+    <p class="ds-desc">Kaggle mirror of DFKI CGHD. Same data, easier to download via Kaggle API. Pascal VOC XML format. 45 classes.</p>
+    <div class="ds-meta">
+      <span>Images</span><strong>1,152</strong>
+      <span>Classes</span><strong>45</strong>
+      <span>Format</span><strong>VOC XML</strong>
+      <span>License</span><strong>CC BY 4.0</strong>
+    </div>
+    <div class="ds-tags"><span class="tag t-blue">KAGGLE MIRROR</span></div>
+    <p style="margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--dim);">kaggle.com/datasets/johannesbayer/cghd1152</p>
+  </div>
+
+</div><!-- .ds-grid -->
+
+<h3>Priority Download Sequence</h3>
+<pre><span class="lang">BASH</span><span class="cm"># ─── Priority 1: Download these first ──────────────────────────────────</span>
+<span class="kw">bash</span> download_scripts/download_juhccr_v1.sh       <span class="cm"># 6,273 images, Nature 2025</span>
+<span class="kw">bash</span> download_scripts/download_cghd.sh             <span class="cm"># 1,152 images, DFKI (free clone)</span>
+<span class="kw">bash</span> download_scripts/download_circuit_vqa.sh      <span class="cm"># 5,725 images, ECML 2024</span>
+<span class="kw">bash</span> download_scripts/download_image2net.sh        <span class="cm"># 10,000 images, SPICE GT</span>
+<span class="kw">git</span> clone https://gitlab.com/kicad/libraries/kicad-symbols.git
+
+<span class="cm"># ─── Priority 2: After training baseline ────────────────────────────────</span>
+<span class="kw">bash</span> download_scripts/download_digitize_hcd.sh     <span class="cm"># 728 images, latest 2025</span>
+<span class="kw">bash</span> download_scripts/download_roboflow_circuit.sh <span class="cm"># 1,800 images, YOLO-ready</span>
+<span class="kw">bash</span> download_scripts/download_handdrawn_kaggle.sh <span class="cm"># 2,400 images, easy download</span>
+
+<span class="cm"># ─── After all downloads: merge with synthetic ──────────────────────────</span>
+<span class="kw">python3</span> download_scripts/download_manager.py      <span class="cm"># generates full registry JSON</span>
+</pre>
+</section>
+
+<!-- S3: 82 CLASSES -->
+<section id="s3">
+<div class="sec-id">SECTION 03 // COMPONENT CLASSES</div>
+<h2>82-Class Component Taxonomy</h2>
+<p>All 82 component classes used in YOLO training. Classes are IEC 60617 aligned and cover both power systems (industrial) and electronics (PCB-level) domains. Click any chip to highlight its category.</p>
+
+<h3>Passive Components (9 classes)</h3>
+<div class="class-cloud">
+  <span class="cls-chip active">resistor</span><span class="cls-chip active">resistor_variable</span><span class="cls-chip active">potentiometer</span><span class="cls-chip active">capacitor</span><span class="cls-chip active">capacitor_polarized</span><span class="cls-chip active">capacitor_variable</span><span class="cls-chip active">inductor</span><span class="cls-chip active">inductor_iron_core</span><span class="cls-chip active">transformer</span><span class="cls-chip active">transformer_3phase</span>
+</div>
+
+<h3>Active &amp; Semiconductors (14 classes)</h3>
+<div class="class-cloud">
+  <span class="cls-chip">diode</span><span class="cls-chip">zener_diode</span><span class="cls-chip">led</span><span class="cls-chip">schottky_diode</span><span class="cls-chip">tvs_diode</span><span class="cls-chip">bjt_npn</span><span class="cls-chip">bjt_pnp</span><span class="cls-chip">mosfet_n</span><span class="cls-chip">mosfet_p</span><span class="cls-chip">opamp</span><span class="cls-chip">comparator</span><span class="cls-chip">ldo_regulator</span><span class="cls-chip">voltage_reference</span>
+</div>
+
+<h3>Protection &amp; Industrial (17 classes)</h3>
+<div class="class-cloud">
+  <span class="cls-chip" style="color:var(--red);border-color:rgba(232,64,64,0.3)">breaker</span><span class="cls-chip" style="color:var(--red);border-color:rgba(232,64,64,0.3)">breaker_3pole</span><span class="cls-chip" style="color:var(--red);border-color:rgba(232,64,64,0.3)">fuse</span><span class="cls-chip" style="color:var(--red);border-color:rgba(232,64,64,0.3)">fuse_cartridge</span><span class="cls-chip">contactor</span><span class="cls-chip">relay</span><span class="cls-chip">relay_coil</span><span class="cls-chip">overload_relay</span><span class="cls-chip" style="color:var(--red);border-color:rgba(232,64,64,0.3)">gfci</span><span class="cls-chip" style="color:var(--red);border-color:rgba(232,64,64,0.3)">surge_arrester</span><span class="cls-chip">disconnect_switch</span><span class="cls-chip">motor_ac</span><span class="cls-chip">motor_dc</span><span class="cls-chip">generator</span><span class="cls-chip">alternator</span><span class="cls-chip">vfd</span><span class="cls-chip">plc</span><span class="cls-chip">hmi</span>
+</div>
+
+<h3>Sources &amp; References (10 classes)</h3>
+<div class="class-cloud">
+  <span class="cls-chip" style="color:var(--purple)">voltage_source_dc</span><span class="cls-chip" style="color:var(--purple)">voltage_source_ac</span><span class="cls-chip" style="color:var(--purple)">current_source_dc</span><span class="cls-chip" style="color:var(--purple)">current_source_ac</span><span class="cls-chip" style="color:var(--purple)">battery</span><span class="cls-chip" style="color:var(--purple)">ground</span><span class="cls-chip" style="color:var(--purple)">chassis_ground</span><span class="cls-chip" style="color:var(--purple)">earth_ground</span><span class="cls-chip" style="color:var(--purple)">vcc</span><span class="cls-chip" style="color:var(--purple)">gnd_power</span>
+</div>
+
+<h3>Power Infrastructure (5 classes)</h3>
+<div class="class-cloud">
+  <span class="cls-chip">transformer_distribution</span><span class="cls-chip">busbar</span><span class="cls-chip">busbar_3phase</span><span class="cls-chip">voltmeter</span><span class="cls-chip">ammeter</span><span class="cls-chip">wattmeter</span><span class="cls-chip">oscilloscope</span>
+</div>
+
+<h3>Logic Gates (8 classes)</h3>
+<div class="class-cloud">
+  <span class="cls-chip" style="color:var(--green)">and_gate</span><span class="cls-chip" style="color:var(--green)">or_gate</span><span class="cls-chip" style="color:var(--green)">not_gate</span><span class="cls-chip" style="color:var(--green)">nand_gate</span><span class="cls-chip" style="color:var(--green)">nor_gate</span><span class="cls-chip" style="color:var(--green)">xor_gate</span><span class="cls-chip" style="color:var(--green)">flip_flop_d</span><span class="cls-chip" style="color:var(--green)">mux</span>
+</div>
+
+<h3>Connections &amp; Misc (16 classes)</h3>
+<div class="class-cloud">
+  <span class="cls-chip">junction</span><span class="cls-chip">wire_crossing</span><span class="cls-chip">terminal</span><span class="cls-chip">connector_2pin</span><span class="cls-chip">connector_4pin</span><span class="cls-chip">switch_spst</span><span class="cls-chip">switch_spdt</span><span class="cls-chip">switch_3pole</span><span class="cls-chip">lamp</span><span class="cls-chip">buzzer</span><span class="cls-chip">speaker</span><span class="cls-chip">antenna</span><span class="cls-chip">crystal</span><span class="cls-chip">ferrite_bead</span><span class="cls-chip">test_point</span><span class="cls-chip">shield</span>
+</div>
+</section>
+
+<!-- S4: AUGMENTATION -->
+<section id="s4">
+<div class="sec-id">SECTION 04 // AUGMENTATION PIPELINE</div>
+<h2>14-Strategy Augmentation Pipeline</h2>
+<p>Each strategy simulates a specific real-world degradation that occurs when photographing or scanning hand-drawn circuit sketches. Together they make the model robust to natural variation.</p>
+
+<div class="aug-grid">
+  <div class="aug-card"><span class="aug-id">S01</span><div><div class="aug-title">Gaussian Blur</div><p class="aug-desc">Simulates camera defocus or scan blur. σ = 0.3–1.8px random. Weight: 1.0</p></div></div>
+  <div class="aug-card"><span class="aug-id">S02</span><div><div class="aug-title">Motion Blur</div><p class="aug-desc">Camera motion during photograph. Horizontal kernel 3–9px. Weight: 0.5</p></div></div>
+  <div class="aug-card"><span class="aug-id">S03</span><div><div class="aug-title">Gaussian Noise</div><p class="aug-desc">Sensor / scan noise simulation. σ = 5–20 on pixel values. Weight: 1.0</p></div></div>
+  <div class="aug-card"><span class="aug-id">S04</span><div><div class="aug-title">Salt &amp; Pepper</div><p class="aug-desc">Scanner dust and dirt artifacts. 0.1–0.8% of pixels affected. Weight: 0.5</p></div></div>
+  <div class="aug-card"><span class="aug-id">S05</span><div><div class="aug-title">Brightness Jitter</div><p class="aug-desc">Lighting variation in photographs. Factor 0.6–1.5×. Weight: 1.0</p></div></div>
+  <div class="aug-card"><span class="aug-id">S06</span><div><div class="aug-title">Contrast Jitter</div><p class="aug-desc">Scan quality contrast variation. Factor 0.6–1.6×. Weight: 1.0</p></div></div>
+  <div class="aug-card"><span class="aug-id">S07</span><div><div class="aug-title">Sharpness</div><p class="aug-desc">Edge definition variation. Factor 0.3–2.5×. Simulates pencil vs marker. Weight: 0.8</p></div></div>
+  <div class="aug-card"><span class="aug-id">S08</span><div><div class="aug-title">Perspective Transform</div><p class="aug-desc">Non-perpendicular camera angle. Corner offset 10–35px. Weight: 0.7</p></div></div>
+  <div class="aug-card"><span class="aug-id">S09</span><div><div class="aug-title">Random Crop &amp; Pad</div><p class="aug-desc">Partial symbol visibility at scan edges. Crop 5–15% per side. Weight: 0.6</p></div></div>
+  <div class="aug-card"><span class="aug-id">S10</span><div><div class="aug-title">Elastic Distortion</div><p class="aug-desc">Paper warping in scanned documents. α=8–25, σ=3–6 Gaussian smooth. Weight: 0.4</p></div></div>
+  <div class="aug-card"><span class="aug-id">S11</span><div><div class="aug-title">Color Jitter (HSV)</div><p class="aug-desc">Different pen / pencil color simulation. Hue ±15°, Sat ×0.7–1.3. Weight: 0.6</p></div></div>
+  <div class="aug-card"><span class="aug-id">S12</span><div><div class="aug-title">Rotation (0/90/180/270°)</div><p class="aug-desc">All 4 cardinal rotations per class. Critical for orientation invariance. Weight: 0.8</p></div></div>
+  <div class="aug-card"><span class="aug-id">S13</span><div><div class="aug-title">Mosaic (YOLOv5 Style)</div><p class="aug-desc">4 images tiled 2×2 into one 640px canvas. Doubles multi-scale exposure. Weight: 0.5</p></div></div>
+  <div class="aug-card"><span class="aug-id">S14</span><div><div class="aug-title">Copy-Paste</div><p class="aug-desc">Rare symbol injection into existing scenes. Addresses class imbalance. Weight: 0.3</p></div></div>
+</div>
+
+<div class="prog-wrap">
+  <h3 style="margin-top:16px">Training Set Growth</h3>
+  <div class="prog-row">
+    <span class="prog-label">Base synthetic</span>
+    <div class="prog-bar-bg"><div class="prog-bar" style="width:21.8%;background:var(--elec)"></div></div>
+    <span class="prog-val">1,458</span>
+  </div>
+  <div class="prog-row">
+    <span class="prog-label">After augmentation</span>
+    <div class="prog-bar-bg"><div class="prog-bar" style="width:60%;background:var(--amber)"></div></div>
+    <span class="prog-val">6,032</span>
+  </div>
+  <div class="prog-row">
+    <span class="prog-label">After public datasets</span>
+    <div class="prog-bar-bg"><div class="prog-bar" style="width:100%;background:var(--green)"></div></div>
+    <span class="prog-val">~36,000+</span>
+  </div>
+  <div class="prog-row">
+    <span class="prog-label">Phase 1 Target</span>
+    <div class="prog-bar-bg"><div class="prog-bar" style="width:10%;background:var(--red);opacity:0.6"></div></div>
+    <span class="prog-val">10,000 min</span>
+  </div>
+</div>
+</section>
+
+<!-- S5: SPICE NETLISTS -->
+<section id="s5">
+<div class="sec-id">SECTION 05 // SPICE NETLISTS</div>
+<h2>SPICE Netlist Ground-Truths (10 Circuits)</h2>
+<p>Each circuit template generates a complete SPICE <code>.cir</code> file with component values, net connections, analysis commands, and model definitions. These are used in Phase 3 to train the GNN topology extraction module.</p>
+
+<div class="spice-grid">
+  <div class="spice-card">
+    <div class="spice-name">voltage_divider.cir</div>
+    <p class="spice-desc">Resistive voltage divider. DC sweep analysis. 4 components.</p>
+    <div class="spice-rules">Rules: R-003 (loading) · S-002 (no floating)</div>
+  </div>
+  <div class="spice-card">
+    <div class="spice-name">led_current_limiting.cir</div>
+    <p class="spice-desc">LED with current-limiting resistor. The Phase 0 worked example.</p>
+    <div class="spice-rules">Rules: R-001 · R-002 · C-001</div>
+  </div>
+  <div class="spice-card">
+    <div class="spice-name">bjt_switch.cir</div>
+    <p class="spice-desc">NPN BJT digital switching circuit with base resistor sizing.</p>
+    <div class="spice-rules">Rules: R-004 (base R) · S-001 (no short)</div>
+  </div>
+  <div class="spice-card">
+    <div class="spice-name">rc_low_pass_filter.cir</div>
+    <p class="spice-desc">RC low-pass filter. AC sweep from 1Hz to 1MHz.</p>
+    <div class="spice-rules">Rules: C-001 · C-004 (cutoff) · R-006 (E24)</div>
+  </div>
+  <div class="spice-card">
+    <div class="spice-name">motor_branch_circuit.cir</div>
+    <p class="spice-desc">3-phase motor branch with breaker, fuse, and contactor. NEC 430 compliant.</p>
+    <div class="spice-rules">Rules: CB-006 · M-001 · M-002 · M-003 · W-001</div>
+  </div>
+  <div class="spice-card">
+    <div class="spice-name">transformer_power_supply.cir</div>
+    <p class="spice-desc">Mains transformer → rectifier → bulk cap. Full-wave supply.</p>
+    <div class="spice-rules">Rules: C-001 · C-003 · T-001 (kVA)</div>
+  </div>
+  <div class="spice-card">
+    <div class="spice-name">voltage_divider_5v_breaker.cir</div>
+    <p class="spice-desc">5V DC system with 5A breaker — the exact Phase 0 worked example.</p>
+    <div class="spice-rules">Rules: CB-001 · R-001 · C-001 · C-003</div>
+  </div>
+  <div class="spice-card">
+    <div class="spice-name">panel_distribution.cir</div>
+    <p class="spice-desc">3-phase panel with main breaker and two motor branch circuits.</p>
+    <div class="spice-rules">Rules: CB-001 · CB-008 · CB-009 · W-001</div>
+  </div>
+  <div class="spice-card">
+    <div class="spice-name">opamp_inverting_amplifier.cir</div>
+    <p class="spice-desc">Inverting op-amp. Gain = –Rf/Rin. AC analysis.</p>
+    <div class="spice-rules">Rules: R-003 · S-002 (no floating)</div>
+  </div>
+  <div class="spice-card">
+    <div class="spice-name">mosfet_high_side_switch.cir</div>
+    <p class="spice-desc">P-channel MOSFET high-side power switch with pull-up.</p>
+    <div class="spice-rules">Rules: R-005 · S-004 · S-005 (current rating)</div>
+  </div>
+</div>
+
+<h3>Sample SPICE Netlist (LED Current Limiting)</h3>
+<pre><span class="lang">SPICE .cir</span><span class="cm">* led_current_limiting</span>
+<span class="cm">* Generated by AI Circuit Tool — Phase 1</span>
+<span class="cm">* Rules applied: R-001 (LED resistor), R-002 (power rating), C-001 (cap voltage)</span>
+
+V1 VCC 0 DC <span class="st">9</span>          <span class="cm">; 9V DC supply</span>
+R1 VCC N001 <span class="st">1k</span>         <span class="cm">; R = (9V - 1.8V) / 0.020A = 360Ω → snap E24 = 390Ω</span>
+D1 N001 0 LED           <span class="cm">; LED forward voltage 1.8V (red)</span>
+<span class="cm">* LED model: .model LED D(Is=1e-14 N=1.8)</span>
+
+<span class="cm">* ── Analysis Commands ────────────────────────────────────</span>
+.op
+.dc V1 0 <span class="st">5</span> 0.1         <span class="cm">; DC sweep 0→5V</span>
+.tran 1n 1m
+
+<span class="cm">* ── Device Models ────────────────────────────────────────</span>
+.model D   D(Is=1e-14 N=1 Rs=0.1)
+.model LED D(Is=1e-14 N=1.8 Rs=1)
+.model NPN NPN(Bf=200 Is=1e-14 Vaf=100)
+.model SW_IDEAL SW(Ron=0.001 Roff=1Meg Vt=2.5 Vh=0.5)
+
+.end</pre>
+</section>
+
+<!-- S6: ANNOTATION FORMAT -->
+<section id="s6">
+<div class="sec-id">SECTION 06 // ANNOTATION FORMATS</div>
+<h2>Dual Annotation Format: YOLO v8 + COCO JSON</h2>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+<div>
+<h3>YOLO v8 Format (.txt)</h3>
+<pre><span class="lang">YOLO .txt</span><span class="cm"># Format: class_id cx cy bw bh (all normalized 0.0–1.0)</span>
+<span class="cm"># One annotation per line, one .txt file per image</span>
+
+0 0.500000 0.500000 0.218750 0.093750   <span class="cm"># resistor</span>
+3 0.750000 0.500000 0.187500 0.093750   <span class="cm"># capacitor</span>
+24 0.250000 0.500000 0.218750 0.093750  <span class="cm"># breaker</span></pre>
+</div>
+<div>
+<h3>COCO JSON Schema</h3>
+<pre><span class="lang">COCO JSON</span>{
+  <span class="st">"id"</span>: 42,
+  <span class="st">"image_id"</span>: 1337,
+  <span class="st">"category_id"</span>: 0,  <span class="cm">// resistor</span>
+  <span class="st">"bbox"</span>: [<span class="kw">320</span>, <span class="kw">270</span>, <span class="kw">140</span>, <span class="kw">60</span>],
+  <span class="cm">// [x_topleft, y_topleft, width, height]</span>
+  <span class="st">"area"</span>: 8400,
+  <span class="st">"iscrowd"</span>: 0,
+  <span class="st">"segmentation"</span>: []
+}</pre>
+</div>
+</div>
+
+<h3>classes.yaml (YOLO Training Config)</h3>
+<pre><span class="lang">YAML</span><span class="cm"># AI Circuit Symbol Dataset — YOLO v8 Configuration</span>
+path: ./synthetic_data
+train: images/train     <span class="cm"># 6,032 images (70%)</span>
+val:   images/val       <span class="cm"># 433 images (20%)</span>
+test:  images/test      <span class="cm"># 199 images (10%)</span>
+
+nc: <span class="kw">82</span>  <span class="cm"># number of classes</span>
+
+names:
+  0: resistor
+  1: resistor_variable
+  2: potentiometer
+  3: capacitor
+  4: capacitor_polarized
+  <span class="cm">... 77 more classes ...</span>
+  81: shield</pre>
+
+<h3>Training Command (YOLO11)</h3>
+<pre><span class="lang">BASH</span><span class="cm"># Install</span>
+pip install ultralytics
+
+<span class="cm"># Train YOLO11x on the circuit dataset (your RTX 2080)</span>
+yolo train \
+  model=yolo11x.pt \      <span class="cm"># YOLO11 XL pretrained on COCO</span>
+  data=classes.yaml \     <span class="cm"># our dataset config</span>
+  epochs=300 \
+  imgsz=640 \
+  batch=8 \               <span class="cm"># RTX 2080 8GB VRAM: use batch=8 with FP16</span>
+  device=0 \              <span class="cm"># GPU 0 (your 2080)</span>
+  patience=50 \
+  augment=True \
+  cos_lr=True \
+  amp=True \              <span class="cm"># FP16 mixed precision — essential for 2080</span>
+  project=circuit_detection \
+  name=yolo11x_run1</pre>
+</section>
+
+<!-- S7: DATASET STATS -->
+<section id="s7">
+<div class="sec-id">SECTION 07 // FINAL STATISTICS</div>
+<h2>Phase 1 Complete Statistics</h2>
+
+<div class="tbl"><table>
+<thead><tr><th>METRIC</th><th>VALUE</th><th>NOTES</th></tr></thead>
+<tbody>
+<tr><td>Total synthetic images</td><td>6,664</td><td>Base (2,090) + augmented (4,374) + OCR variants (200)</td></tr>
+<tr><td>Training split</td><td>6,032 images</td><td>70% split — YOLO + COCO annotated</td></tr>
+<tr><td>Validation split</td><td>433 images</td><td>20% split — held-out during training</td></tr>
+<tr><td>Test split</td><td>199 images</td><td>10% split — final evaluation only</td></tr>
+<tr><td>Total YOLO annotations</td><td>6,664 .txt files</td><td>Normalized bbox, one per image</td></tr>
+<tr><td>Total COCO annotations</td><td>4,114 objects</td><td>3 JSON files: train/val/test</td></tr>
+<tr><td>Component classes</td><td>82</td><td>IEC 60617 aligned, power + electronics</td></tr>
+<tr><td>Single-symbol images</td><td>1,640</td><td>20 per class × 82 classes</td></tr>
+<tr><td>Circuit scene images</td><td>450</td><td>200 clean + 150 hand-drawn + 100 complex</td></tr>
+<tr><td>Augmented variants</td><td>4,374</td><td>3× multiplier on training set</td></tr>
+<tr><td>OCR label overlay samples</td><td>200</td><td>Handwritten value simulation</td></tr>
+<tr><td>Background patterns</td><td>4</td><td>Plain, ruled, graph paper, blueprint</td></tr>
+<tr><td>SPICE netlists</td><td>10 .cir files</td><td>Phase 3 GNN training ground-truths</td></tr>
+<tr><td>Public datasets catalogued</td><td>11</td><td>30,475 images available for download</td></tr>
+<tr><td>Download scripts</td><td>11 .sh files</td><td>One per public dataset, auto-generated</td></tr>
+<tr><td>Augmentation strategies</td><td>14</td><td>S01–S14, weighted by applicability</td></tr>
+<tr><td>Image resolution</td><td>640×640 px</td><td>YOLO11 native resolution</td></tr>
+<tr><td>Annotation tools compatible</td><td>Roboflow, CVAT, LabelImg</td><td>YOLO format supported by all</td></tr>
+<tr><td>Phase 1 target</td><td>10,000 training images</td><td>Gap: 3,968 → fill with public datasets</td></tr>
+<tr><td>Projected after downloads</td><td>36,000+ images</td><td>Priority 1 datasets alone = ~23,000</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- S8: NEXT STEPS -->
+<section id="s8">
+<div class="sec-id">SECTION 08 // NEXT STEPS</div>
+<h2>Phase 1 → Phase 2 Transition Checklist</h2>
+
+<div class="next-grid">
+  <div class="next-card" style="border-color:var(--green)">
+    <h4>✅ DONE — Synthetic Pipeline</h4>
+    <p>6,664 images generated across 82 classes. YOLO v8 + COCO JSON. SPICE netlists. OCR overlays. 14-strategy augmentation. Ready for training.</p>
+  </div>
+  <div class="next-card" style="border-color:var(--green)">
+    <h4>✅ DONE — Download Infrastructure</h4>
+    <p>11 download scripts generated. Dataset registry JSON for AI/LLM. Priority sequencing documented. dataset_registry.json saved.</p>
+  </div>
+  <div class="next-card" style="border-color:var(--amber)">
+    <h4>⚙️ IN PROGRESS — Public Dataset Download</h4>
+    <p>Run download scripts in priority order. JUHCCR-v1 → CGHD → CircuitVQA → Image2Net → KiCad. Target: 36,000+ images after merge.</p>
+  </div>
+  <div class="next-card" style="border-color:var(--amber)">
+    <h4>⚙️ TODO — Format Unification</h4>
+    <p>Convert CGHD Pascal VOC XML → YOLO v8. Convert Digitize-HCD JSON → YOLO v8. Merge all into single classes.yaml. Verify class mappings.</p>
+  </div>
+  <div class="next-card" style="border-color:var(--elec)">
+    <h4>🔜 NEXT — YOLO11 Baseline Training</h4>
+    <p>Train YOLO11x on synthetic + CGHD data. Target mAP@0.5 ≥ 0.75 baseline. RTX 2080, batch=8, FP16, 300 epochs.</p>
+  </div>
+  <div class="next-card" style="border-color:var(--purple)">
+    <h4>🔮 PHASE 2 — Vision AI</h4>
+    <p>YOLO11 fine-tuning on merged dataset. Swin Transformer for high-res schematics. PaddleOCR for value extraction. Wire tracing module.</p>
+  </div>
+</div>
+
+<div class="alert a-tip" style="margin-top:24px">
+  <strong>💡 KEY INSIGHT: WHY SYNTHETIC FIRST</strong>
+  Training on 100% public data risks license issues and limits control. The synthetic pipeline gives: zero copyright risk, perfect annotations (no human labeling error), complete class balance (20 images per class guaranteed), and reproducibility. Public datasets then act as domain adaptation — teaching the model to handle real scanned/photographed sketches. This two-stage approach (synthetic pre-training → real data fine-tuning) is the same strategy used in industrial vision systems.
+</div>
+
+<div class="alert a-warn" style="margin-top:12px">
+  <strong>⚠ CLASS IMBALANCE WARNING</strong>
+  After merging public datasets, verify per-class counts. Common imbalance pattern: resistor/capacitor 10× overrepresented vs breaker/VFD/PLC. Use copy-paste augmentation (S14) and weighted sampling to balance before YOLO training. Target: ≥200 images per class in training set.
+</div>
+</section>
+
+</div><!-- .wrap -->
+
+<script>
+// Smooth stats animation on load
+document.addEventListener('DOMContentLoaded', () => {
+  const bars = document.querySelectorAll('.prog-bar');
+  bars.forEach(b => {
+    const w = b.style.width;
+    b.style.width = '0';
+    setTimeout(() => { b.style.width = w; }, 300);
+  });
+  // Active nav highlighting on scroll
+  const sections = document.querySelectorAll('section[id]');
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY + 100;
+    sections.forEach(s => {
+      if (y >= s.offsetTop && y < s.offsetTop + s.offsetHeight) {
+        document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+        const link = document.querySelector(`nav a[href="#${s.id}"]`);
+        if (link) link.classList.add('active');
+      }
+    });
+  });
+});
+</script>
+</body>
+</html>

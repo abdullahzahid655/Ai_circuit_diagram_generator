@@ -1,0 +1,8 @@
+imgsz: 640
+batch: 1
+device: '0'
+half: true
+conf: 0.25
+iou: 0.45
+max_det: 50
+agnostic_nms: false

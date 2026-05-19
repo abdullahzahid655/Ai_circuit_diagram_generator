@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Circuit One-Line Diagram Generator — Engineering Roadmap</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #060b12;
+    --bg2: #0a1220;
+    --bg3: #0f1d30;
+    --electric: #00d4ff;
+    --amber: #f5a623;
+    --green: #00ff88;
+    --red: #ff4444;
+    --purple: #a855f7;
+    --dim: #1e3a5f;
+    --text: #c8dff0;
+    --text-dim: #5a7a9a;
+    --border: #1a3a5c;
+    --glow: 0 0 20px rgba(0,212,255,0.3);
+    --glow-amber: 0 0 20px rgba(245,166,35,0.3);
+    --glow-green: 0 0 20px rgba(0,255,136,0.3);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* Scan line effect */
+  body::after {
+    content:'';
+    position:fixed;
+    inset:0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.05) 2px,
+      rgba(0,0,0,0.05) 4px
+    );
+    pointer-events:none;
+    z-index:0;
+  }
+
+  .wrapper { position:relative; z-index:1; max-width:1200px; margin:0 auto; padding:0 24px 80px; }
+
+  /* ═══ HEADER ═══ */
+  header {
+    padding: 70px 0 50px;
+    text-align: center;
+    position: relative;
+  }
+
+  .header-badge {
+    display: inline-block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--electric);
+    border: 1px solid var(--electric);
+    padding: 6px 20px;
+    margin-bottom: 24px;
+    animation: pulse-border 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse-border {
+    0%,100% { box-shadow: 0 0 10px rgba(0,212,255,0.2); }
+    50% { box-shadow: 0 0 25px rgba(0,212,255,0.6), inset 0 0 10px rgba(0,212,255,0.05); }
+  }
+
+  h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(28px,5vw,56px);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, #fff 30%, var(--electric) 70%, var(--amber) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+  }
+
+  .header-sub {
+    font-size: 18px;
+    color: var(--text-dim);
+    max-width: 700px;
+    margin: 0 auto 40px;
+    font-weight: 300;
+  }
+
+  /* ═══ SYSTEM OVERVIEW ═══ */
+  .system-overview {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 70px;
+  }
+
+  .sys-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+
+  .sys-card::before {
+    content:'';
+    position:absolute;
+    top:0; left:0; right:0;
+    height:2px;
+  }
+
+  .sys-card.input::before { background: linear-gradient(90deg, var(--amber), transparent); }
+  .sys-card.engine::before { background: linear-gradient(90deg, var(--electric), transparent); }
+  .sys-card.output::before { background: linear-gradient(90deg, var(--green), transparent); }
+
+  .sys-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--electric);
+    box-shadow: var(--glow);
+  }
+
+  .sys-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .sys-card h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+
+  .sys-card.input h3 { color: var(--amber); }
+  .sys-card.engine h3 { color: var(--electric); }
+  .sys-card.output h3 { color: var(--green); }
+
+  .sys-card ul {
+    list-style: none;
+    font-size: 14px;
+    color: var(--text-dim);
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .sys-card ul li {
+    padding: 3px 0;
+    padding-left: 16px;
+    position: relative;
+  }
+
+  .sys-card ul li::before {
+    content:'▸';
+    position:absolute; left:0;
+    color: var(--electric);
+    font-size: 10px;
+  }
+
+  /* ═══ SECTION TITLES ═══ */
+  .section-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    letter-spacing: 5px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 40px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .section-title::after {
+    content:'';
+    flex:1;
+    height:1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  /* ═══ PHASE ROADMAP ═══ */
+  .phases { position: relative; margin-bottom: 70px; }
+
+  .phase {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 32px;
+    margin-bottom: 48px;
+    position: relative;
+    animation: fadeIn 0.5s ease both;
+  }
+
+  @keyframes fadeIn {
+    from { opacity:0; transform: translateX(-20px); }
+    to { opacity:1; transform: translateX(0); }
+  }
+
+  .phase:nth-child(1) { animation-delay:0.1s; }
+  .phase:nth-child(2) { animation-delay:0.2s; }
+  .phase:nth-child(3) { animation-delay:0.3s; }
+  .phase:nth-child(4) { animation-delay:0.4s; }
+  .phase:nth-child(5) { animation-delay:0.5s; }
+  .phase:nth-child(6) { animation-delay:0.6s; }
+  .phase:nth-child(7) { animation-delay:0.7s; }
+  .phase:nth-child(8) { animation-delay:0.8s; }
+  .phase:nth-child(9) { animation-delay:0.9s; }
+
+  .phase-label {
+    text-align: right;
+    position: relative;
+    padding-right: 32px;
+  }
+
+  .phase-label::after {
+    content:'';
+    position: absolute;
+    right: -1px; top: 16px;
+    width: 10px; height: 10px;
+    background: var(--electric);
+    border-radius: 50%;
+    box-shadow: var(--glow);
+    transform: translateX(50%);
+  }
+
+  /* Vertical line connecting phases */
+  .phases::before {
+    content:'';
+    position: absolute;
+    left: 199px;
+    top: 24px; bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, var(--electric), var(--purple), var(--amber), transparent);
+    opacity: 0.4;
+  }
+
+  .phase-num {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 40px;
+    font-weight: 900;
+    color: var(--dim);
+    line-height: 1;
+    display: block;
+  }
+
+  .phase-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    display: block;
+    margin-top: 6px;
+  }
+
+  .phase-duration {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--amber);
+    display: block;
+    margin-top: 8px;
+    letter-spacing: 1px;
+  }
+
+  .phase-body {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .phase-body::before {
+    content:'';
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width: 3px;
+  }
+
+  .phase-p0 .phase-body::before { background: #5a7a9a; }
+  .phase-p1 .phase-label::after,.phase-p1 .phase-body::before { background: var(--amber); }
+  .phase-p2 .phase-label::after,.phase-p2 .phase-body::before { background: var(--electric); }
+  .phase-p3 .phase-label::after,.phase-p3 .phase-body::before { background: var(--purple); }
+  .phase-p4 .phase-label::after,.phase-p4 .phase-body::before { background: var(--green); }
+  .phase-p5 .phase-label::after,.phase-p5 .phase-body::before { background: #ff6b6b; }
+  .phase-p6 .phase-label::after,.phase-p6 .phase-body::before { background: var(--amber); }
+  .phase-p7 .phase-label::after,.phase-p7 .phase-body::before { background: var(--electric); }
+  .phase-p8 .phase-label::after,.phase-p8 .phase-body::before { background: var(--purple); }
+
+  .phase-p1 .phase-tag { color: var(--amber); }
+  .phase-p2 .phase-tag { color: var(--electric); }
+  .phase-p3 .phase-tag { color: var(--purple); }
+  .phase-p4 .phase-tag { color: var(--green); }
+  .phase-p5 .phase-tag { color: #ff6b6b; }
+  .phase-p6 .phase-tag { color: var(--amber); }
+  .phase-p7 .phase-tag { color: var(--electric); }
+  .phase-p8 .phase-tag { color: var(--purple); }
+
+  .phase-body h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: #fff;
+    letter-spacing: 1px;
+  }
+
+  .phase-desc {
+    font-size: 14px;
+    color: var(--text-dim);
+    margin-bottom: 20px;
+    font-style: italic;
+  }
+
+  /* Sub-section cards within a phase */
+  .sub-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .sub-card {
+    background: var(--bg3);
+    border: 1px solid rgba(255,255,255,0.05);
+    padding: 18px;
+    position: relative;
+  }
+
+  .sub-card h4 {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sub-card h4 .icon { font-size: 16px; }
+
+  .sub-card ul {
+    list-style: none;
+    font-size: 13px;
+    color: var(--text-dim);
+    font-family: 'Rajdhani', sans-serif;
+  }
+
+  .sub-card ul li {
+    padding: 4px 0;
+    padding-left: 14px;
+    position: relative;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    line-height: 1.4;
+  }
+
+  .sub-card ul li::before {
+    content:'·';
+    position:absolute;
+    left:0;
+    color: var(--electric);
+    font-size: 18px;
+    line-height: 1.1;
+  }
+
+  /* Code snippets */
+  .code-block {
+    background: #020810;
+    border: 1px solid rgba(0,212,255,0.15);
+    padding: 16px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: #7ec8e3;
+    margin-top: 12px;
+    overflow-x: auto;
+    position: relative;
+  }
+
+  .code-block .comment { color: #3d5a70; }
+  .code-block .keyword { color: var(--amber); }
+  .code-block .string { color: var(--green); }
+  .code-block .func { color: var(--electric); }
+  .code-block .lang-tag {
+    position: absolute;
+    top: 8px; right: 12px;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+  }
+
+  /* Tags/badges */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 3px 10px;
+    border: 1px solid;
+    text-transform: uppercase;
+  }
+
+  .tag.blue { color: var(--electric); border-color: rgba(0,212,255,0.3); background: rgba(0,212,255,0.05); }
+  .tag.amber { color: var(--amber); border-color: rgba(245,166,35,0.3); background: rgba(245,166,35,0.05); }
+  .tag.green { color: var(--green); border-color: rgba(0,255,136,0.3); background: rgba(0,255,136,0.05); }
+  .tag.purple { color: var(--purple); border-color: rgba(168,85,247,0.3); background: rgba(168,85,247,0.05); }
+  .tag.red { color: var(--red); border-color: rgba(255,68,68,0.3); background: rgba(255,68,68,0.05); }
+
+  /* Warning/note boxes */
+  .note {
+    border-left: 3px solid;
+    padding: 12px 16px;
+    margin-top: 16px;
+    font-size: 13px;
+  }
+
+  .note.critical { border-color: var(--red); background: rgba(255,68,68,0.05); color: #ffa0a0; }
+  .note.info { border-color: var(--electric); background: rgba(0,212,255,0.05); color: #9edeff; }
+  .note.tip { border-color: var(--green); background: rgba(0,255,136,0.05); color: #90ffcc; }
+  .note.warn { border-color: var(--amber); background: rgba(245,166,35,0.05); color: #ffd080; }
+
+  .note strong {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  /* ═══ ARCHITECTURE DIAGRAM ═══ */
+  .arch-section { margin-bottom: 70px; }
+
+  .arch-flow {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    overflow-x: auto;
+    padding: 24px 0;
+  }
+
+  .arch-node {
+    flex: 1;
+    min-width: 140px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    padding: 20px 16px;
+    text-align: center;
+    position: relative;
+  }
+
+  .arch-node + .arch-node::before {
+    content: '→';
+    position: absolute;
+    left: -14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--electric);
+    font-size: 20px;
+    z-index: 2;
+  }
+
+  .arch-node .node-icon { font-size: 28px; display: block; margin-bottom: 8px; }
+  .arch-node .node-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--electric);
+    display: block;
+    margin-bottom: 4px;
+  }
+  .arch-node .node-sub { font-size: 11px; color: var(--text-dim); }
+
+  /* ═══ TECH STACK TABLE ═══ */
+  .tech-table { margin-bottom: 70px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  th {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--electric);
+    color: var(--electric);
+    background: rgba(0,212,255,0.05);
+  }
+
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  tr:hover td { background: rgba(0,212,255,0.03); }
+
+  td:first-child {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--amber);
+    white-space: nowrap;
+  }
+
+  td:nth-child(2) { color: #fff; font-weight: 600; }
+  td:nth-child(3) { color: var(--text-dim); font-size: 13px; }
+
+  /* ═══ TIMELINE GANTT ═══ */
+  .gantt { margin-bottom: 70px; }
+
+  .gantt-row {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .gantt-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    text-align: right;
+  }
+
+  .gantt-bar-track {
+    height: 28px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    position: relative;
+  }
+
+  .gantt-bar {
+    position: absolute;
+    height: 100%;
+    top: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+
+  /* ═══ ELECTRICAL RULES SECTION ═══ */
+  .rules-section { margin-bottom: 70px; }
+
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .rule-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    padding: 20px;
+  }
+
+  .rule-card h4 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+    color: var(--amber);
+  }
+
+  .formula {
+    background: #020810;
+    border: 1px solid rgba(245,166,35,0.2);
+    padding: 10px 14px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: var(--amber);
+    margin: 8px 0;
+  }
+
+  .rule-list {
+    list-style: none;
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 10px;
+  }
+
+  .rule-list li {
+    padding: 4px 0;
+    padding-left: 18px;
+    position: relative;
+  }
+
+  .rule-list li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: var(--green);
+    font-size: 11px;
+  }
+
+  /* ═══ DATASET SOURCES ═══ */
+  .dataset-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 70px;
+  }
+
+  .dataset-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .dataset-card::after {
+    content: attr(data-type);
+    position: absolute;
+    top: 12px; right: 12px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 2px;
+    padding: 3px 8px;
+    border: 1px solid;
+    color: var(--electric);
+    border-color: rgba(0,212,255,0.3);
+  }
+
+  .dataset-card h4 {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--electric);
+    margin-bottom: 8px;
+  }
+
+  .dataset-card p {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+
+  .dataset-stat {
+    font-family: 'Orbitron', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--amber);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  /* ═══ FOOTER ═══ */
+  footer {
+    text-align: center;
+    padding: 40px 0;
+    border-top: 1px solid var(--border);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+  }
+
+  .footer-highlight { color: var(--electric); }
+
+  /* ═══ PROGRESS INDICATORS ═══ */
+  .difficulty {
+    display: flex;
+    gap: 4px;
+    margin-top: 8px;
+  }
+
+  .diff-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--dim);
+  }
+
+  .diff-dot.filled { background: var(--electric); box-shadow: 0 0 6px var(--electric); }
+  .diff-dot.amber.filled { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+  .diff-dot.red.filled { background: var(--red); box-shadow: 0 0 6px var(--red); }
+
+  .diff-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-left: 8px;
+    letter-spacing: 1px;
+  }
+
+  /* ═══ RESPONSIVE ═══ */
+  @media (max-width: 768px) {
+    .system-overview { grid-template-columns: 1fr; }
+    .phase { grid-template-columns: 1fr; }
+    .phases::before { display: none; }
+    .phase-label { text-align: left; padding-right: 0; }
+    .phase-label::after { display: none; }
+    .sub-grid { grid-template-columns: 1fr; }
+    .rules-grid { grid-template-columns: 1fr; }
+    .dataset-grid { grid-template-columns: 1fr; }
+    .arch-flow { flex-direction: column; }
+    .arch-node + .arch-node::before { content: '↓'; top: -14px; left: 50%; }
+    .gantt-row { grid-template-columns: 1fr; }
+    .gantt-label { text-align: left; }
+  }
+
+  /* Tooltip */
+  [data-tip] {
+    position: relative;
+    cursor: help;
+    border-bottom: 1px dashed rgba(0,212,255,0.4);
+  }
+
+  [data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: 120%;
+    left: 0;
+    background: var(--bg3);
+    border: 1px solid var(--electric);
+    padding: 6px 10px;
+    font-size: 11px;
+    white-space: nowrap;
+    color: var(--electric);
+    font-family: 'Share Tech Mono', monospace;
+    z-index: 100;
+  }
+
+  /* Animated circuit lines decoration */
+  .circuit-deco {
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--electric), var(--purple), var(--amber), transparent);
+    margin: 48px 0;
+    position: relative;
+    animation: flow-line 4s linear infinite;
+    background-size: 200% 100%;
+  }
+
+  @keyframes flow-line {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+<!-- ═══════════════════════════════════════
+     HEADER
+═══════════════════════════════════════ -->
+<header>
+  <div class="header-badge">INDUSTRIAL AI ENGINEERING ROADMAP // v1.0</div>
+  <h1>AI Circuit One-Line<br/>Diagram Generator</h1>
+  <p class="header-sub">
+    A complete engineering blueprint for building an industrial AI tool that converts rough sketches &amp; equipment lists into standards-compliant one-line diagrams — with intelligent component sizing and constraint solving.
+  </p>
+  <div class="tags" style="justify-content:center; margin-top: 16px;">
+    <span class="tag blue">IEC 60617</span>
+    <span class="tag blue">IEEE STD</span>
+    <span class="tag amber">YOLO11 + Vision Transformer</span>
+    <span class="tag purple">Graph Neural Networks</span>
+    <span class="tag green">LLM Rules Engine</span>
+    <span class="tag amber">SVG · DXF · PDF Output</span>
+    <span class="tag blue">Power + Electronics Hybrid</span>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════
+     SYSTEM OVERVIEW
+═══════════════════════════════════════ -->
+<div class="section-title">SYSTEM OVERVIEW</div>
+
+<div class="system-overview">
+  <div class="sys-card input">
+    <span class="sys-icon">🖊️</span>
+    <h3>INPUT MODES</h3>
+    <ul>
+      <li>Hand-drawn image (camera/scan)</li>
+      <li>Equipment list (text/CSV/JSON)</li>
+      <li>Drag-and-drop canvas</li>
+      <li>Netlist / SPICE format</li>
+      <li>Natural language description</li>
+    </ul>
+  </div>
+  <div class="sys-card engine">
+    <span class="sys-icon">⚡</span>
+    <h3>AI ENGINE CORE</h3>
+    <ul>
+      <li>Symbol detection (YOLO11)</li>
+      <li>Graph topology (GNN)</li>
+      <li>Rules engine (LLM + expert)</li>
+      <li>Component sizing solver</li>
+      <li>Electrical constraint validator</li>
+    </ul>
+  </div>
+  <div class="sys-card output">
+    <span class="sys-icon">📐</span>
+    <h3>OUTPUT FORMATS</h3>
+    <ul>
+      <li>Interactive SVG (browser)</li>
+      <li>AutoCAD DXF file</li>
+      <li>PDF export (IEC-compliant)</li>
+      <li>Netlist / SPICE export</li>
+      <li>Bill of Materials (BOM)</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     ARCHITECTURE FLOW
+═══════════════════════════════════════ -->
+<div class="arch-section">
+  <div class="section-title">SYSTEM ARCHITECTURE PIPELINE</div>
+  <div class="arch-flow">
+    <div class="arch-node">
+      <span class="node-icon">📷</span>
+      <span class="node-label">INPUT LAYER</span>
+      <span class="node-sub">Sketch / List / Canvas</span>
+    </div>
+    <div class="arch-node">
+      <span class="node-icon">🔍</span>
+      <span class="node-label">VISION AI</span>
+      <span class="node-sub">Symbol Detection + OCR</span>
+    </div>
+    <div class="arch-node">
+      <span class="node-icon">🕸️</span>
+      <span class="node-label">GRAPH ENGINE</span>
+      <span class="node-sub">Topology + Netlist</span>
+    </div>
+    <div class="arch-node">
+      <span class="node-icon">📏</span>
+      <span class="node-label">RULES ENGINE</span>
+      <span class="node-sub">Sizing + Constraints</span>
+    </div>
+    <div class="arch-node">
+      <span class="node-icon">✅</span>
+      <span class="node-label">VALIDATOR</span>
+      <span class="node-sub">IEC / IEEE Checks</span>
+    </div>
+    <div class="arch-node">
+      <span class="node-icon">📐</span>
+      <span class="node-label">RENDERER</span>
+      <span class="node-sub">SVG · DXF · PDF</span>
+    </div>
+  </div>
+</div>
+
+<div class="circuit-deco"></div>
+
+<!-- ═══════════════════════════════════════
+     PHASE ROADMAP
+═══════════════════════════════════════ -->
+<div class="section-title">DEVELOPMENT PHASES</div>
+<div class="phases">
+
+  <!-- ══ PHASE 0 ══ -->
+  <div class="phase phase-p0">
+    <div class="phase-label">
+      <span class="phase-num">00</span>
+      <span class="phase-tag" style="color:#5a7a9a;">FOUNDATION</span>
+      <span class="phase-duration">⏱ 2–3 WEEKS</span>
+    </div>
+    <div class="phase-body">
+      <h2>Standards Mastery &amp; Domain Knowledge</h2>
+      <p class="phase-desc">Before touching code — you must understand the electrical rules the AI will enforce. This phase is non-negotiable.</p>
+      <div class="sub-grid">
+        <div class="sub-card">
+          <h4><span class="icon">📖</span> STANDARDS TO MASTER</h4>
+          <ul>
+            <li><strong>IEC 60617</strong> — 1,900+ graphical symbols for electrotechnical diagrams (resistors, breakers, transformers, buses)</li>
+            <li><strong>IEEE Std 315 / ANSI Y32.2</strong> — North American schematic symbols baseline</li>
+            <li><strong>IEC 60364</strong> — Low-voltage electrical installations rules</li>
+            <li><strong>IEC 61346</strong> — Reference designation for industrial systems</li>
+            <li><strong>NEC (NFPA 70)</strong> — Wiring, breaker sizing, wire gauge tables for USA deployments</li>
+            <li><strong>IEC 60947</strong> — Switchgear and controlgear standard</li>
+          </ul>
+        </div>
+        <div class="sub-card">
+          <h4><span class="icon">⚡</span> ELECTRICAL FUNDAMENTALS NEEDED</h4>
+          <ul>
+            <li>Ohm's Law, Kirchhoff's Voltage &amp; Current Laws (KVL / KCL)</li>
+            <li>Power dissipation: P = I²R, voltage divider rule</li>
+            <li>Breaker sizing: 125% of continuous load per NEC 210.20</li>
+            <li>Wire gauge (AWG) selection from current ratings</li>
+            <li>Transformer turns ratio and impedance matching</li>
+            <li>Short-circuit protection levels (kA interrupting rating)</li>
+            <li>Power factor and reactive power in industrial systems</li>
+            <li>One-line diagram conventions (single conductor = 3-phase)</li>
+          </ul>
+        </div>
+        <div class="sub-card">
+          <h4><span class="icon">📚</span> REFERENCE BOOKS</h4>
+          <ul>
+            <li><em>Electrical Wiring Industrial</em> — Herman &amp; Sparkman (Cengage)</li>
+            <li><em>Power System Analysis</em> — Stevenson &amp; Grainger</li>
+            <li><em>The Art of Electronics</em> — Horowitz &amp; Hill (PCB/electronics side)</li>
+            <li><em>Electronics: Fundamentals and Applications</em> — Chattopadhyay</li>
+            <li><em>Standard Handbook for EE</em> — Fink &amp; Beaty (16th Ed)</li>
+            <li><em>Electrical Engineer's Reference Book</em> — Laughton &amp; Warne</li>
+          </ul>
+        </div>
+        <div class="sub-card">
+          <h4><span class="icon">🎯</span> DELIVERABLES</h4>
+          <ul>
+            <li>Rules database JSON: 200+ electrical design rules (voltage, current, sizing)</li>
+            <li>Symbol library SVG set: all IEC 60617 + IEEE 315 symbols digitized</li>
+            <li>Component specs database: breakers → resistor lookup tables</li>
+            <li>Domain ontology: components, nets, connections defined formally</li>
+          </ul>
+        </div>
+      </div>
+      <div class="note warn">
+        <strong>⚠ CRITICAL WARNING</strong>
+        This phase determines correctness of everything downstream. Skipping it means your AI will draw beautiful but electrically wrong diagrams. A 5V system with a 5A breaker needs a specific wire gauge and resistor range — this logic MUST be hardcoded correctly before training.
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PHASE 1 ══ -->
+  <div class="phase phase-p1">
+    <div class="phase-label">
+      <span class="phase-num">01</span>
+      <span class="phase-tag">DATA PIPELINE</span>
+      <span class="phase-duration">⏱ 3–4 WEEKS</span>
+    </div>
+    <div class="phase-body">
+      <h2>Dataset Collection, Annotation &amp; Augmentation</h2>
+      <p class="phase-desc">The quality of your model is entirely bounded by your dataset. This phase builds the foundation for all AI components.</p>
+      <div class="sub-grid">
+        <div class="sub-card">
+          <h4><span class="icon">🗂️</span> PUBLIC DATASETS</h4>
+          <ul>
+            <li><strong>JUHCCR-v1</strong> (Nature 2025) — hand-drawn electrical &amp; electronics circuit component recognition database</li>
+            <li><strong>Digitize-HCD</strong> (Data in Brief 2025) — digitization of handwritten circuit diagrams</li>
+            <li><strong>Image2Net</strong> — analog circuit images to netlists</li>
+            <li><strong>SpiceNetlist</strong> — SPICE-format netlist corpus for GNN training</li>
+            <li><strong>GTSRB-style symbol dataset</strong> — annotated schematic symbols, 6,273+ samples</li>
+            <li><strong>AnalogGenie</strong> — analog circuit topology dataset</li>
+            <li>IEEE Xplore paper figures (scraped + annotated)</li>
+          </ul>
+        </div>
+        <div class="sub-card">
+          <h4><span class="icon">✍️</span> CUSTOM DATA COLLECTION</h4>
+          <ul>
+            <li>Survey engineers to hand-draw 1,000+ circuit sketches (3 complexity tiers)</li>
+            <li>Photograph physical whiteboard drawings under varied lighting</li>
+            <li>Generate synthetic hand-drawn sketches using GAN / style transfer</li>
+            <li>Scrape KiCad, Eagle, LTSpice open-source schematic libraries</li>
+            <li>Auto-render IEC symbols at multiple rotations (0°, 90°, 180°, 270°)</li>
+            <li>Add noise, blur, perspective distortion for robustness</li>
+          </ul>
+        </div>
+        <div class="sub-card">
+          <h4><span class="icon">🏷️</span> ANNOTATION PIPELINE</h4>
+          <ul>
+            <li>Bounding box annotation with <strong>Roboflow</strong> or <strong>CVAT</strong></li>
+            <li>Polygon segmentation for complex overlapping symbols</li>
+            <li>Connection/wire graph annotation (node → node edges)</li>
+            <li>Text/label OCR ground truth tagging</li>
+            <li>Component value extraction (e.g., "10kΩ", "100µF", "5V")</li>
+            <li>JSON netlist ground truth for each annotated diagram</li>
+            <li>Target: 10,000+ annotated samples before training</li>
+          </ul>
+        </div>
+        <div class="sub-card">
+          <h4><span class="icon">🔄</span> AUGMENTATION STRATEGY</h4>
+          <ul>
+            <li>Geometric: rotation ±45°, random crop, horizontal/vertical flip</li>
+            <li>Photometric: brightness, contrast, Gaussian noise, motion blur</li>
+            <li>Sketch simulation: stroke width variation, jitter, interruptions</li>
+            <li>Mosaic augmentation (YOLOv5/v8 style) for multi-symbol scenes</li>
+            <li>Copy-paste augmentation: inject rare symbols into scenes</li>
+            <li>Synthetic dirty backgrounds: graph paper, blueprints, whiteboards</li>
+          </ul>
+        </div>
+      </div>
+      <div class="code-block">
+        <span class="lang-tag">PYTHON</span>
+        <span class="comment"># Annotation schema for one training sample</span><br/>
+{<br/>
+&nbsp;&nbsp;<span class="string">"image_id"</span>: <span class="string">"circuit_0042"</span>,<br/>
+&nbsp;&nbsp;<span class="string">"domain"</span>: <span class="string">"power"</span>,  <span class="comment"># or "electronics"</span><br/>
+&nbsp;&nbsp;<span class="string">"symbols"</span>: [<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;{<span class="string">"class"</span>: <span class="string">"breaker_5A"</span>, <span class="string">"bbox"</span>: [x,y,w,h], <span class="string">"rotation"</span>: 0},<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;{<span class="string">"class"</span>: <span class="string">"resistor"</span>, <span class="string">"bbox"</span>: [x,y,w,h], <span class="string">"value"</span>: <span class="string">"470Ω"</span>}<br/>
+&nbsp;&nbsp;],<br/>
+&nbsp;&nbsp;<span class="string">"connections"</span>: [[0,1], [1,2]],  <span class="comment"># symbol indices</span><br/>
+&nbsp;&nbsp;<span class="string">"netlist"</span>: <span class="string">"V1 1 0 5\nR1 1 2 470\nBR1 2 0"</span><br/>
+}
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PHASE 2 ══ -->
+  <div class="phase phase-p2">
+    <div class="phase-label">
+      <span class="phase-num">02</span>
+      <span class="phase-tag">VISION AI</span>
+      <span class="phase-duration">⏱ 4–6 WEEKS</span>
+    </div>
+    <div class="phase-body">
+      <h2>Computer Vision: Symbol Detection &amp; Sketch-to-Digital</h2>
+      <p class="phase-desc">Multi-stage CV pipeline that transforms raw hand-drawn images into structured symbol maps, wire graphs, and OCR-extracted values.</p>
+
+      <div class="sub-grid">
+        <div class="sub-card">
+          <h4><span class="icon">🎯</span> STAGE 1: IMAGE PREPROCESSING</h4>
+          <ul>
+            <li>Adaptive thresholding (Otsu/CLAHE) to handle variable sketch quality</li>
+            <li>Morphological operations: dilation to connect broken strokes, erosion to thin wires</li>
+            <li>Skew correction: Hough line transform to detect and fix document tilt</li>
+            <li>Resolution normalization: upscale to 1024×1024 minimum via super-resolution</li>
+            <li>Background removal: graph paper lines, ruled paper elimination</li>
+            <li>Noise filtering: median filter for salt-and-pepper sketch artifacts</li>
+          </ul>
+        </div>
+
+        <div class="sub-card">
+          <h4><span class="icon">🔎</span> STAGE 2: SYMBOL DETECTION MODEL</h4>
+          <ul>
+            <li><strong>Primary:</strong> YOLO11 (Ultralytics, 2024) — best accuracy/speed trade-off for electrical symbols, achieves 95.9% mAP on multi-class symbol datasets</li>
+            <li><strong>Alternative:</strong> Swin Transformer + FPN for high-resolution, densely-packed schematics</li>
+            <li><strong>Backbone:</strong> Swin-B pretrained on ImageNet-22K, fine-tuned on circuit dataset</li>
+            <li>Multi-scale detection: Feature Pyramid Network (FPN) for small + large symbols</li>
+            <li>Target classes: 80+ symbol types (resistor, capacitor, inductor, breaker, transformer, bus, relay, motor, PLC, fuse, ground, VCC, etc.)</li>
+            <li>Output: bounding boxes + class + confidence + orientation angle</li>
+          </ul>
+          <div class="difficulty">
+            <div class="diff-dot filled red"></div>
+            <div class="diff-dot filled red"></div>
+            <div class="diff-dot filled red"></div>
+            <div class="diff-dot filled red"></div>
+            <div class="diff-dot filled red"></div>
+            <span class="diff-label">DIFFICULTY: EXTREME</span>
+          </div>
+        </div>
+
+        <div class="sub-card">
+          <h4><span class="icon">📝</span> STAGE 3: OCR &amp; VALUE EXTRACTION</h4>
+          <ul>
+            <li>Detect text regions near each component symbol</li>
+            <li><strong>PaddleOCR</strong> or <strong>TrOCR</strong> (Transformer OCR by Microsoft) for handwritten values</li>
+            <li>Parse extracted strings: "470Ω", "10µF", "5V/5A" → structured numeric data</li>
+            <li>Unit normalization: "10K" → 10,000Ω, "4.7µ" → 4.7×10⁻⁶ F</li>
+            <li>Association: link extracted value to nearest detected symbol</li>
+            <li>Regex + NLP post-processing for ambiguous handwriting</li>
+          </ul>
+        </div>
+
+        <div class="sub-card">
+          <h4><span class="icon">🔗</span> STAGE 4: WIRE &amp; CONNECTION TRACING</h4>
+          <ul>
+            <li>Skeletonization of wire pixels (Zhang-Suen thinning algorithm)</li>
+            <li>Wire pixel classification: separate wire strokes from symbol regions</li>
+            <li>Junction detection: T-junctions, crossings, dots (connected vs. crossing)</li>
+            <li>Port localization: predict connection ports for each detected symbol</li>
+            <li>Graph construction: symbols = nodes, wires = edges</li>
+            <li>Reference: Graph Attention Network approach (Sensors 2024) — 3-module pipeline achieving fast topology extraction</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <span class="lang-tag">PYTHON</span>
+        <span class="comment"># YOLO11 training for circuit symbol detection</span><br/>
+<span class="keyword">from</span> ultralytics <span class="keyword">import</span> YOLO<br/><br/>
+model = YOLO(<span class="string">"yolo11x.pt"</span>)  <span class="comment"># Start from YOLO11x pretrained</span><br/><br/>
+results = model.<span class="func">train</span>(<br/>
+&nbsp;&nbsp;data=<span class="string">"circuit_symbols.yaml"</span>,<br/>
+&nbsp;&nbsp;epochs=<span class="keyword">300</span>,<br/>
+&nbsp;&nbsp;imgsz=<span class="keyword">1024</span>,<br/>
+&nbsp;&nbsp;batch=<span class="keyword">16</span>,<br/>
+&nbsp;&nbsp;patience=<span class="keyword">50</span>,<br/>
+&nbsp;&nbsp;augment=<span class="keyword">True</span>,<br/>
+&nbsp;&nbsp;device=<span class="string">"cuda"</span>,  <span class="comment"># Your RTX 2080</span><br/>
+&nbsp;&nbsp;project=<span class="string">"circuit_detection"</span><br/>
+)
+      </div>
+
+      <div class="note info">
+        <strong>📡 RESEARCH REFERENCE</strong>
+        IEEE Xplore (2025): YOLO-based Component Detection for Electrical Diagrams — YOLOv10s achieves state-of-art on electrical symbol detection with geometric augmentation. YOLOv8 achieves 82.5% mAP on electrical layout plan symbols (SkeySpot 2025, arXiv). The Faster R-CNN baseline achieves 75.9% mAP on hand-drawn circuit datasets (IEEE 2024).
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PHASE 3 ══ -->
+  <div class="phase phase-p3">
+    <div class="phase-label">
+      <span class="phase-num">03</span>
+      <span class="phase-tag">GRAPH ENGINE</span>
+      <span class="phase-duration">⏱ 4–5 WEEKS</span>
+    </div>
+    <div class="phase-body">
+      <h2>Graph Neural Network: Circuit Topology Understanding</h2>
+      <p class="phase-desc">Convert the detected symbol map into a meaningful circuit graph, extract the netlist, and validate connectivity using GNNs.</p>
+
+      <div class="sub-grid">
+        <div class="sub-card">
+          <h4><span class="icon">🕸️</span> CIRCUIT GRAPH REPRESENTATION</h4>
+          <ul>
+            <li>Nodes: each detected component (with type, value, position, orientation)</li>
+            <li>Edges: wire connections between component ports</li>
+            <li>Node features: component class embedding + value vector + spatial encoding</li>
+            <li>Edge features: wire length, crossing count, junction type</li>
+            <li>Directed graph for power flow direction (source → load)</li>
+            <li>Hierarchical representation: net names, buses, sub-circuits</li>
+          </ul>
+        </div>
+
+        <div class="sub-card">
+          <h4><span class="icon">🧠</span> GNN MODEL: LINK PREDICTION</h4>
+          <ul>
+            <li><strong>GNN-ACLP</strong> architecture (ScienceDirect 2025): SEAL framework + DRNL node labeling for circuit link prediction — 92–99% cross-dataset accuracy</li>
+            <li><strong>CKTGNN</strong> — circuit graph neural network for topology generation</li>
+            <li>Graph Attention Network (GAT) with Swin Transformer detector backbone</li>
+            <li>Task: predict missing connections in incomplete/noisy sketches</li>
+            <li>Netlist Babel Fish: RAG + LLM for cross-format netlist conversion</li>
+            <li>Output: complete, clean graph with all connections resolved</li>
+          </ul>
+          <div class="difficulty">
+            <div class="diff-dot filled red"></div>
+            <div class="diff-dot filled red"></div>
+            <div class="diff-dot filled red"></div>
+            <div class="diff-dot filled red"></div>
+            <div class="diff-dot"></div>
+            <span class="diff-label">DIFFICULTY: HIGH</span>
+          </div>
+        </div>
+
+        <div class="sub-card">
+          <h4><span class="icon">📄</span> NETLIST EXTRACTION</h4>
+          <ul>
+            <li>Graph → SPICE netlist (.cir / .sp format)</li>
+            <li>Graph → KiCad netlist (.net format)</li>
+            <li>Graph → CIM/E model for power systems (EMS/SCADA)</li>
+            <li>Net numbering: auto-assign N001, N002... or extract labels from OCR</li>
+            <li>Sub-circuit recognition: GCN identifies OTA, bias, filter blocks</li>
+            <li>Validation: check Kirchhoff's laws on extracted netlist</li>
+          </ul>
+        </div>
+
+        <div class="sub-card">
+          <h4><span class="icon">✅</span> TOPOLOGY VALIDATION</h4>
+          <ul>
+            <li>Connectivity check: no floating nodes, every component has ≥2 ports connected</li>
+            <li>Loop detection: find closed current paths (mesh analysis)</li>
+            <li>Short circuit detection: direct voltage source to ground flag</li>
+            <li>Open circuit detection: series resistors with no return path</li>
+            <li>Power/ground hierarchy: VCC/GND nodes correctly rooted</li>
+            <li>Bus conflict detection: multiple drivers on same bus</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <span class="lang-tag">PYTHON / PyTorch Geometric</span>
+        <span class="comment"># Graph construction from detected symbols</span><br/>
+<span class="keyword">import</span> torch<br/>
+<span class="keyword">from</span> torch_geometric.data <span class="keyword">import</span> Data<br/><br/>
+<span class="comment"># Node features: [class_embedding(64), value_norm(1), x_pos(1), y_pos(1)]</span><br/>
+x = torch.<span class="func">cat</span>([class_embeds, values, positions], dim=-1)<br/><br/>
+<span class="comment"># Edge index from wire tracing</span><br/>
+edge_index = torch.tensor(connections, dtype=torch.long).t()<br/><br/>
+graph = <span class="func">Data</span>(x=x, edge_index=edge_index, edge_attr=wire_features)<br/>
+<span class="comment"># Feed into GAT for link completion + netlist generation</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PHASE 4 ══ -->
+  <div class="phase phase-p4">
+    <div class="phase-label">
+      <span class="phase-num">04</span>
+      <span class="phase-tag">RULES ENGINE</span>
+      <span class="phase-duration">⏱ 4–5 WEEKS</span>
+    </div>
+    <div class="phase-body">
+      <h2>Intelligent Rules Engine: Component Sizing &amp; Constraint Solving</h2>
+      <p class="phase-desc">This is the core intelligence of your tool — the engine that "knows" that a 5V/5A breaker requires specific wire gauges, protection ratings, and resistor values. Dual-domain: power systems + electronics.</p>
+
+      <div class="sub-grid">
+        <div class="sub-card">
+          <h4><span class="icon">🔌</span> POWER DOMAIN RULES</h4>
+          <ul>
+            <li><strong>Breaker sizing:</strong> I_breaker = 1.25 × I_load (NEC 210.20 continuous loads)</li>
+            <li><strong>Wire gauge:</strong> NEC Table 310.15(B)(16) current rating lookup by AWG</li>
+            <li><strong>Transformer sizing:</strong> kVA = (V × I) / 1000; add 20% safety margin</li>
+            <li><strong>Voltage drop:</strong> VD = (2 × L × I × R_per_unit) / 1000 ≤ 3% of supply</li>
+            <li><strong>Fuse rating:</strong> 150–200% of motor FLA for startup inrush</li>
+            <li><strong>Short-circuit rating:</strong> breaker kA interrupt ≥ available fault current</li>
+            <li><strong>Grounding:</strong> ground conductor sizing per NEC Table 250.122</li>
+            <li><strong>Panel bus rating:</strong> ≥ total connected load × demand factor</li>
+          </ul>
+        </div>
+
+        <div class="sub-card">
+          <h4><span class="icon">🔬</span> ELECTRONICS DOMAIN RULES</h4>
+          <ul>
+            <li><strong>Resistor sizing:</strong> R = (V_supply − V_load) / I_load (LED current limiting)</li>
+            <li><strong>Power rating:</strong> P_resistor = I² × R; select next standard power rating × 2 safety</li>
+            <li><strong>Pull-up/pull-down:</strong> 10kΩ default; 1kΩ for high-speed lines</li>
+            <li><strong>Decoupling cap:</strong> 100nF ceramic per IC + 10µF bulk per power rail</li>
+            <li><strong>Voltage divider:</strong> R1/R2 ratio for target V_out from V_in</li>
+            <li><strong>BJT biasing:</strong> β × I_base = I_collector; bias for center-point operation</li>
+            <li><strong>Capacitor voltage rating:</strong> select ≥ 2× operating voltage</li>
+            <li><strong>Inductor current rating:</strong> ≥ 1.5× peak operating current</li>
+          </ul>
+        </div>
+
+        <div class="sub-card">
+          <h4><span class="icon">🤖</span> LLM-BASED REASONING LAYER</h4>
+          <ul>
+            <li>Fine-tune <strong>LLaMA 3.1 8B</strong> or <strong>Mistral 7B</strong> on electrical engineering textbooks + IEC standards + solved circuit problems</li>
+            <li>Chain-of-Thought (CoT) prompting: "Given 5V supply, 5A breaker, calculate: wire gauge → R_limiting → P_dissipation"</li>
+            <li>EEsizer-style closed-loop: propose values → simulate → refine (AnaFlow architecture 2024)</li>
+            <li>Multi-agent system: Design Agent + Verification Agent + Sizing Agent (CircuitLM 2025)</li>
+            <li>RAG: retrieve relevant IEC/NEC sections for specific component types</li>
+            <li>Fallback: expert system IF-THEN rules for deterministic cases</li>
+          </ul>
+          <div class="difficulty">
+            <div class="diff-dot filled red"></div>
+            <div class="diff-dot filled red"></div>
+            <div class="diff-dot filled red"></div>
+            <div class="diff-dot filled red"></div>
+            <div class="diff-dot filled red"></div>
+            <span class="diff-label">DIFFICULTY: EXTREME</span>
+          </div>
+        </div>
+
+        <div class="sub-card">
+          <h4><span class="icon">⚙️</span> EXPERT SYSTEM (DETERMINISTIC CORE)</h4>
+          <ul>
+            <li>Python <code>experta</code> library (CLIPS-based forward chaining)</li>
+            <li>Rule example: IF voltage=5V AND current=5A THEN wire_gauge=AWG_12</li>
+            <li>Standard value snapping: round calculated R to E24/E96 series nearest</li>
+            <li>Component database: 50,000+ components with ratings, packages, datasheets</li>
+            <li>Conflict resolution: when LLM and expert rules disagree → expert wins</li>
+            <li>Audit trail: every sizing decision logged with reasoning + standard citation</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="note tip">
+        <strong>💡 KEY DESIGN INSIGHT</strong>
+        The rules engine should be a <em>hybrid</em>: fast deterministic expert rules for standard cases (covered by lookup tables), and LLM-based reasoning for complex/novel circuits. Research shows GPT-4o achieves only 48% accuracy on circuit reasoning benchmarks (CIRCUIT 2025) — so LLM alone is NOT sufficient. The expert system is your safety net.
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PHASE 5 ══ -->
+  <div class="phase phase-p5">
+    <div class="phase-label">
+      <span class="phase-num">05</span>
+      <span class="phase-tag">DIAGRAM GEN</span>
+      <span class="phase-duration">⏱ 3–4 WEEKS</span>
+    </div>
+    <div class="phase-body">
+      <h2>One-Line Diagram Rendering Engine</h2>
+      <p class="phase-desc">Transform the validated, sized netlist graph into professional-grade IEC-compliant one-line diagrams in SVG, DXF, and PDF formats.</p>
+
+      <div class="sub-grid">
+        <div class="sub-card">
+          <h4><span class="icon">📐</span> LAYOUT ALGORITHM</h4>
+          <ul>
+            <li><strong>Hierarchical (Sugiyama) layout:</strong> best for one-line diagrams (top=source, bottom=load)</li>
+            <li>Layered graph drawing: assign each component to a horizontal tier</li>
+            <li>Crossing minimization: reorder nodes in each tier to reduce wire crossings</li>
+            <li>Bus routing: horizontal bus bars with vertical component branches</li>
+            <li>Auto-routing: orthogonal wire paths with 90° bends, no diagonals</li>
+            <li>Reference: Substation OLND auto-generation (arXiv 1903.09495) — CIM model based layout</li>
+          </ul>
+        </div>
+
+        <div class="sub-card">
+          <h4><span class="icon">🎨</span> SVG OUTPUT (Browser-Rendered)</h4>
+          <ul>
+            <li><strong>Schemdraw</strong> (Python) — programmatic SVG generation with full component library</li>
+            <li><strong>svg_schematic</strong> (KenKundert/GitHub) — wire + component SVG primitives</li>
+            <li><strong>D3.js</strong> on frontend — interactive, zoomable, pan-able diagram</li>
+            <li>IEC 60617 symbol set as SVG primitives (inline &lt;g&gt; elements)</li>
+            <li>Interactive: click component → show specs; hover → tooltip with ratings</li>
+            <li>Editable: drag to rearrange, double-click to modify values</li>
+          </ul>
+        </div>
+
+        <div class="sub-card">
+          <h4><span class="icon">📁</span> DXF / AutoCAD EXPORT</h4>
+          <ul>
+            <li><strong>ezdxf</strong> Python library — full DXF R12-2018 support</li>
+            <li>Custom AutoCAD block library for IEC symbols (each component = named block)</li>
+            <li>Layers: WIRES, SYMBOLS, TEXT, DIMENSIONS, TITLEBLOCK</li>
+            <li>DXF annotation: component values as MTEXT entities</li>
+            <li>Title block: project name, revision, date, engineer name auto-filled</li>
+            <li>SVG → DXF pipeline as fallback via anyconv API</li>
+          </ul>
+        </div>
+
+        <div class="sub-card">
+          <h4><span class="icon">📄</span> PDF EXPORT</h4>
+          <ul>
+            <li><strong>ReportLab</strong> or <strong>WeasyPrint</strong> for PDF generation</li>
+            <li>A3/A2 paper size with proper IEC title block frame</li>
+            <li>Embed vector SVG diagram into PDF canvas</li>
+            <li>Legend table: component list with values, ratings, IEC symbol reference</li>
+            <li>Bill of Materials (BOM) table appended to diagram page</li>
+            <li>Revision history block, approval signature lines, project metadata</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <span class="lang-tag">PYTHON / schemdraw</span>
+        <span class="comment"># Auto-generate one-line diagram from solved netlist</span><br/>
+<span class="keyword">import</span> schemdraw<br/>
+<span class="keyword">import</span> schemdraw.elements <span class="keyword">as</span> elm<br/>
+<span class="keyword">import</span> ezdxf<br/><br/>
+<span class="keyword">with</span> schemdraw.<span class="func">Drawing</span>() <span class="keyword">as</span> d:<br/>
+&nbsp;&nbsp;<span class="comment"># Render from solved netlist dict</span><br/>
+&nbsp;&nbsp;<span class="keyword">for</span> comp <span class="keyword">in</span> netlist[<span class="string">"components"</span>]:<br/>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="func">render_component</span>(d, comp)  <span class="comment"># maps type → elm.*</span><br/>
+&nbsp;&nbsp;d.<span class="func">save</span>(<span class="string">"diagram.svg"</span>)<br/><br/>
+<span class="comment"># DXF export with ezdxf</span><br/>
+doc = ezdxf.<span class="func">new</span>(dxfversion=<span class="string">'R2010'</span>)<br/>
+msp = doc.modelspace()<br/>
+<span class="func">insert_iec_blocks</span>(msp, netlist)  <span class="comment"># place symbol blocks</span><br/>
+doc.<span class="func">saveas</span>(<span class="string">"diagram.dxf"</span>)
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PHASE 6 ══ -->
+  <div class="phase phase-p6">
+    <div class="phase-label">
+      <span class="phase-num">06</span>
+      <span class="phase-tag">INPUT INTERFACE</span>
+      <span class="phase-duration">⏱ 3–4 WEEKS</span>
+    </div>
+    <div class="phase-body">
+      <h2>Multi-Modal Input Interface</h2>
+      <p class="phase-desc">Three input pathways unified under one frontend — all feeding the same AI backend pipeline.</p>
+
+      <div class="sub-grid">
+        <div class="sub-card">
+          <h4><span class="icon">📷</span> INPUT A: SKETCH UPLOAD</h4>
+          <ul>
+            <li>Drag-and-drop image upload zone (JPG, PNG, HEIC, PDF scans)</li>
+            <li>Camera capture API for mobile (directly photograph whiteboard sketches)</li>
+            <li>Image enhancement UI: brightness/contrast slider before processing</li>
+            <li>Multi-page PDF support: process each page as separate circuit</li>
+            <li>Preview: overlaid bounding boxes show detected symbols in real-time</li>
+            <li>Manual correction: click detected component → reassign class if wrong</li>
+          </ul>
+        </div>
+
+        <div class="sub-card">
+          <h4><span class="icon">📋</span> INPUT B: EQUIPMENT LIST</h4>
+          <ul>
+            <li>CSV/JSON upload: component name, type, rating, quantity</li>
+            <li>Excel import support (openpyxl) for industrial BOM sheets</li>
+            <li>Natural language input: "1× 5V breaker, 3× 470Ω resistors, 2× 100µF capacitors"</li>
+            <li>LLM NLP parser: extract structured component list from free text</li>
+            <li>Auto-suggest common circuit configurations from equipment list</li>
+            <li>Live validation: flag components that can't work together (voltage mismatch)</li>
+          </ul>
+        </div>
+
+        <div class="sub-card">
+          <h4><span class="icon">🖱️</span> INPUT C: DRAG-AND-DROP CANVAS</h4>
+          <ul>
+            <li><strong>React Flow</strong> or <strong>Konva.js</strong> for canvas foundation</li>
+            <li>IEC symbol palette: categorized sidebar (passive, active, power, protection)</li>
+            <li>Snap-to-grid: automatic alignment to 10px grid for clean diagrams</li>
+            <li>Wire drawing: click-and-drag between component ports</li>
+            <li>Auto-complete: suggest next component based on partial circuit</li>
+            <li>Keyboard shortcuts: R=resistor, C=capacitor, B=breaker, G=ground</li>
+          </ul>
+        </div>
+
+        <div class="sub-card">
+          <h4><span class="icon">💬</span> INPUT D: NATURAL LANGUAGE (BONUS)</h4>
+          <ul>
+            <li>Text prompt: "Design a 12V LED driver circuit with current limiting"</li>
+            <li>LLM decomposes → component list → calls rules engine → generates diagram</li>
+            <li>Iterative refinement: "Add a fuse protection before the breaker"</li>
+            <li>Multi-turn conversation: context maintained across follow-up edits</li>
+            <li>Based on CircuitLM 2025 multi-agent architecture</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PHASE 7 ══ -->
+  <div class="phase phase-p7">
+    <div class="phase-label">
+      <span class="phase-num">07</span>
+      <span class="phase-tag">BACKEND</span>
+      <span class="phase-duration">⏱ 3–4 WEEKS</span>
+    </div>
+    <div class="phase-body">
+      <h2>Backend Architecture &amp; Model Serving</h2>
+      <p class="phase-desc">Production-grade backend that handles concurrent requests, heavy model inference, and manages the multi-stage AI pipeline efficiently.</p>
+
+      <div class="sub-grid">
+        <div class="sub-card">
+          <h4><span class="icon">🖥️</span> API LAYER</h4>
+          <ul>
+            <li><strong>FastAPI</strong> — async Python REST API (highest performance for ML workloads)</li>
+            <li>WebSocket endpoint for real-time sketch annotation preview</li>
+            <li>JWT authentication + rate limiting per user tier</li>
+            <li>File upload endpoint: multipart form with 50MB limit</li>
+            <li>OpenAPI docs auto-generated (/docs, /redoc)</li>
+            <li>Versioned API: /api/v1/process, /api/v1/export/{format}</li>
+          </ul>
+        </div>
+
+        <div class="sub-card">
+          <h4><span class="icon">⚡</span> INFERENCE ENGINE</h4>
+          <ul>
+            <li><strong>TorchServe</strong> — serve YOLO11 + GNN models as microservices</li>
+            <li><strong>ONNX Runtime</strong> — convert trained models to ONNX for 3× faster inference</li>
+            <li>GPU batching: queue multiple inference requests, batch-process on GPU</li>
+            <li>Model warm-up: preload models at server start, zero cold-start latency</li>
+            <li>Triton Inference Server (NVIDIA) for production GPU deployment</li>
+            <li>Quantization: INT8 for YOLO, FP16 for GNN to maximize 2080 throughput</li>
+          </ul>
+        </div>
+
+        <div class="sub-card">
+          <h4><span class="icon">🗄️</span> DATA LAYER</h4>
+          <ul>
+            <li><strong>PostgreSQL</strong> — project/user/diagram metadata</li>
+            <li><strong>Redis</strong> — cache inference results, session state, rate limit counters</li>
+            <li><strong>MinIO</strong> / S3-compatible — store uploaded images + generated diagrams</li>
+            <li><strong>Celery</strong> + Redis broker — async task queue for long-running inference jobs</li>
+            <li>SQLAlchemy ORM + Alembic migrations for schema management</li>
+          </ul>
+        </div>
+
+        <div class="sub-card">
+          <h4><span class="icon">🐳</span> CONTAINERIZATION</h4>
+          <ul>
+            <li>Docker Compose for local dev: api + model-server + db + redis + minio</li>
+            <li>Kubernetes for production: HPA (auto-scale GPU pods on load)</li>
+            <li>NVIDIA Container Toolkit for GPU passthrough in Docker</li>
+            <li>Health checks: /health, /ready endpoints for k8s liveness probes</li>
+            <li>Secrets management: HashiCorp Vault or Kubernetes Secrets</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="code-block">
+        <span class="lang-tag">PYTHON / FastAPI</span>
+        <span class="comment"># Main processing endpoint</span><br/>
+@app.<span class="func">post</span>(<span class="string">"/api/v1/process"</span>)<br/>
+<span class="keyword">async def</span> <span class="func">process_circuit</span>(file: UploadFile, domain: str = <span class="string">"auto"</span>):<br/>
+&nbsp;&nbsp;img = <span class="keyword">await</span> <span class="func">read_image</span>(file)<br/>
+&nbsp;&nbsp;task = celery_app.<span class="func">send_task</span>(<span class="string">"tasks.pipeline"</span>, args=[img, domain])<br/>
+&nbsp;&nbsp;<span class="keyword">return</span> {<span class="string">"task_id"</span>: task.id, <span class="string">"status"</span>: <span class="string">"processing"</span>}<br/><br/>
+<span class="comment"># Poll for result</span><br/>
+@app.<span class="func">get</span>(<span class="string">"/api/v1/result/{task_id}"</span>)<br/>
+<span class="keyword">async def</span> <span class="func">get_result</span>(task_id: str):<br/>
+&nbsp;&nbsp;result = AsyncResult(task_id)<br/>
+&nbsp;&nbsp;<span class="keyword">return</span> {<span class="string">"status"</span>: result.state, <span class="string">"diagram"</span>: result.result}
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PHASE 8 ══ -->
+  <div class="phase phase-p8">
+    <div class="phase-label">
+      <span class="phase-num">08</span>
+      <span class="phase-tag">FRONTEND</span>
+      <span class="phase-duration">⏱ 3–4 WEEKS</span>
+    </div>
+    <div class="phase-body">
+      <h2>Frontend Web Application</h2>
+      <p class="phase-desc">Professional-grade React SPA that unifies all three input modes and displays the generated diagrams with full editing capability.</p>
+
+      <div class="sub-grid">
+        <div class="sub-card">
+          <h4><span class="icon">⚛️</span> TECH STACK</h4>
+          <ul>
+            <li><strong>React 18</strong> + TypeScript for type-safe component architecture</li>
+            <li><strong>Vite</strong> as bundler (fast HMR, superior to CRA)</li>
+            <li><strong>React Flow</strong> for the drag-and-drop schematic canvas</li>
+            <li><strong>Zustand</strong> for global state (circuit diagram, user session)</li>
+            <li><strong>TanStack Query</strong> for API calls and polling inference status</li>
+            <li><strong>Tailwind CSS</strong> for utility-first styling</li>
+          </ul>
+        </div>
+        <div class="sub-card">
+          <h4><span class="icon">🖼️</span> DIAGRAM VIEWER</h4>
+          <ul>
+            <li><strong>D3.js</strong> SVG renderer: zoom, pan, box-select components</li>
+            <li>Tab switcher: SVG Preview | DXF Preview | PDF Preview</li>
+            <li>Export buttons: Download SVG / Download DXF / Download PDF</li>
+            <li>Component properties panel: click any symbol → edit values inline</li>
+            <li>Annotation overlay: show calculated values (R=470Ω → P=0.25W)</li>
+            <li>Version history: undo/redo with full state snapshots</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PHASE 9: TESTING ══ -->
+  <div class="phase phase-p0">
+    <div class="phase-label">
+      <span class="phase-num" style="color: #3d5a70;">09</span>
+      <span class="phase-tag" style="color:#5a7a9a;">TESTING &amp; EVAL</span>
+      <span class="phase-duration">⏱ 2–3 WEEKS</span>
+    </div>
+    <div class="phase-body">
+      <h2>Evaluation, Testing &amp; Continuous Improvement</h2>
+      <p class="phase-desc">Rigorous testing across all pipeline stages — because a wrong breaker rating in an industrial system is not just a bug, it's a safety hazard.</p>
+
+      <div class="sub-grid">
+        <div class="sub-card">
+          <h4><span class="icon">📊</span> MODEL METRICS</h4>
+          <ul>
+            <li>Symbol detection: mAP@0.5, mAP@0.5:0.95, Precision, Recall, F1</li>
+            <li>OCR accuracy: Character Error Rate (CER) on value extraction</li>
+            <li>Topology: Graph Edit Distance (GED) between predicted and GT netlist</li>
+            <li>Component sizing: % within ±5% of textbook-calculated values</li>
+            <li>End-to-end: ERC (Electrical Rules Check) pass rate on generated diagrams</li>
+            <li>Target: &gt;95% mAP on symbol detection, &gt;98% ERC pass rate</li>
+          </ul>
+        </div>
+        <div class="sub-card">
+          <h4><span class="icon">🛡️</span> SAFETY TESTING</h4>
+          <ul>
+            <li>Test breaker undersizing: tool must WARN if selected breaker ≤ load current</li>
+            <li>Test voltage mismatch: 5V component on 12V bus → reject + explain</li>
+            <li>Fault current validation: breaker kA rating must exceed available fault current</li>
+            <li>Ground loop detection: alert on improper ground return paths</li>
+            <li>Edge cases: empty sketch, single component, fully disconnected graph</li>
+            <li>Adversarial inputs: deliberately ambiguous sketches, unusual component symbols</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div> <!-- end .phases -->
+
+<div class="circuit-deco"></div>
+
+<!-- ═══════════════════════════════════════
+     ELECTRICAL RULES REFERENCE
+═══════════════════════════════════════ -->
+<div class="rules-section">
+  <div class="section-title">BUILT-IN ELECTRICAL RULES REFERENCE</div>
+  <div class="rules-grid">
+
+    <div class="rule-card">
+      <h4>⚡ BREAKER → WIRE → RESISTOR CHAIN (5V EXAMPLE)</h4>
+      <div class="formula">I_load = P_load / V_supply = 5W / 5V = 1A</div>
+      <div class="formula">I_breaker = 1.25 × 1A = 1.25A → select 2A breaker</div>
+      <div class="formula">R_limiting = (V_supply − V_load) / I_load</div>
+      <div class="formula">P_resistor = I² × R → select next standard wattage × 2</div>
+      <ul class="rule-list">
+        <li>Wire: AWG 22 rated for 0.92A (chassis wiring) → OK for 1A</li>
+        <li>Breaker: 2A thermal-magnetic for 1A continuous load</li>
+        <li>Resistor: E24 series — snap calculated value to nearest standard</li>
+        <li>Capacitor: voltage rating ≥ 2× supply (5V supply → 16V min cap)</li>
+      </ul>
+    </div>
+
+    <div class="rule-card">
+      <h4>🏭 INDUSTRIAL POWER SYSTEM RULES</h4>
+      <div class="formula">kVA_transformer = Σ(kW_loads) / Power_Factor</div>
+      <div class="formula">Voltage_Drop = (2 × L × I × ρ) / A ≤ 3% V_supply</div>
+      <ul class="rule-list">
+        <li>Motor FLA from NEC Table 430.248 (single-phase) or 430.250 (3-phase)</li>
+        <li>Motor branch circuit: 250% of FLA for breaker, 125% for wire</li>
+        <li>Panel main breaker: 120% of calculated load allowed (NEC 230.95)</li>
+        <li>Ground fault: GFCI required for 15/20A, 125V in specified locations</li>
+        <li>Coordination: downstream breaker must trip before upstream</li>
+      </ul>
+    </div>
+
+    <div class="rule-card">
+      <h4>🔬 ELECTRONICS PCB RULES</h4>
+      <div class="formula">V_out(divider) = V_in × R2 / (R1 + R2)</div>
+      <div class="formula">f_cutoff(RC) = 1 / (2π × R × C)</div>
+      <ul class="rule-list">
+        <li>Trace width: IPC-2221 — 1A per 0.25mm trace at 25°C rise (1oz copper)</li>
+        <li>Decoupling: 100nF X7R ceramic per IC VCC pin; place &lt;1mm from pin</li>
+        <li>ESD: TVS diode on all I/O, Schottky on power inputs</li>
+        <li>Ferrite bead: insert between digital and analog grounds</li>
+        <li>Current sense resistor: &lt;0.1Ω to minimize power loss</li>
+      </ul>
+    </div>
+
+    <div class="rule-card">
+      <h4>🛡️ PROTECTION &amp; COORDINATION</h4>
+      <div class="formula">t_upstream &gt; t_downstream × 1.5 (time coordination)</div>
+      <div class="formula">I_sc_available = V / (Z_source + Z_cable)</div>
+      <ul class="rule-list">
+        <li>Fuse before breaker for semiconductor protection (ultrafast fuse)</li>
+        <li>Relay coordination: 0.3s time difference between protection zones</li>
+        <li>Arc flash boundary: calculated from IEEE 1584-2018</li>
+        <li>Surge arrester: MOV across all power inputs ≥ 1.5× V_peak</li>
+        <li>Class II double insulation for portable equipment</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TECH STACK TABLE
+═══════════════════════════════════════ -->
+<div class="tech-table">
+  <div class="section-title">COMPLETE TECHNOLOGY STACK</div>
+  <table>
+    <thead>
+      <tr>
+        <th>COMPONENT</th>
+        <th>TECHNOLOGY</th>
+        <th>PURPOSE</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Symbol Detection</td><td>YOLO11x (Ultralytics 2024)</td><td>Detect 80+ IEC electrical symbols in sketches with 95%+ mAP</td></tr>
+      <tr><td>High-Res Detection</td><td>Swin Transformer + FPN</td><td>Dense schematic images where YOLO struggles with scale</td></tr>
+      <tr><td>Sketch OCR</td><td>TrOCR / PaddleOCR</td><td>Extract handwritten component values (470Ω, 10µF, 5V)</td></tr>
+      <tr><td>Graph Neural Net</td><td>GNN-ACLP (PyTorch Geometric)</td><td>Circuit link prediction, topology reconstruction, netlist generation</td></tr>
+      <tr><td>Circuit Topology</td><td>Graph Attention Network (GAT)</td><td>Encoding circuit graphs; 3-module: detect→localize→link</td></tr>
+      <tr><td>LLM Rules Agent</td><td>LLaMA 3.1 8B / Mistral 7B (fine-tuned)</td><td>Intelligent component sizing, natural language circuit interpretation</td></tr>
+      <tr><td>Expert System</td><td>Python experta (CLIPS forward chaining)</td><td>Deterministic IF-THEN rules for standard electrical calculations</td></tr>
+      <tr><td>SVG Generation</td><td>Schemdraw + D3.js</td><td>Programmatic circuit diagram rendering in SVG format</td></tr>
+      <tr><td>DXF Export</td><td>ezdxf (Python)</td><td>AutoCAD-compatible DXF output with IEC symbol blocks</td></tr>
+      <tr><td>PDF Export</td><td>ReportLab / WeasyPrint</td><td>IEC-compliant PDF with title block, BOM, and revision table</td></tr>
+      <tr><td>API Framework</td><td>FastAPI + Celery + Redis</td><td>Async REST API with background inference task queue</td></tr>
+      <tr><td>ML Framework</td><td>PyTorch 2.x + PyTorch Geometric</td><td>Model training, inference, GNN operations</td></tr>
+      <tr><td>Model Serving</td><td>TorchServe / ONNX Runtime</td><td>Production model deployment with batching and caching</td></tr>
+      <tr><td>Frontend</td><td>React 18 + TypeScript + React Flow</td><td>Drag-and-drop canvas, diagram viewer, export controls</td></tr>
+      <tr><td>Database</td><td>PostgreSQL + Redis + MinIO</td><td>Metadata storage, caching, file/diagram storage</td></tr>
+      <tr><td>Annotation Tool</td><td>Roboflow / CVAT</td><td>Dataset annotation and management pipeline</td></tr>
+      <tr><td>Training GPU</td><td>NVIDIA RTX 2080 (8GB VRAM)</td><td>Model training and fine-tuning; use FP16 mixed precision</td></tr>
+      <tr><td>Containerization</td><td>Docker + Kubernetes + NVIDIA CTK</td><td>Development and production deployment</td></tr>
+      <tr><td>RAG Framework</td><td>LangChain + FAISS / ChromaDB</td><td>Retrieval-augmented generation for IEC/NEC standards lookup</td></tr>
+      <tr><td>Simulation (optional)</td><td>PySpice / ngspice</td><td>Verify generated circuits via SPICE simulation before export</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ═══════════════════════════════════════
+     DATASET SOURCES
+═══════════════════════════════════════ -->
+<div class="section-title">KEY DATASET SOURCES</div>
+<div class="dataset-grid" style="margin-bottom:70px;">
+
+  <div class="dataset-card" data-type="PUBLIC">
+    <h4>JUHCCR-v1 Dataset</h4>
+    <span class="dataset-stat">6,273+</span>
+    <p>Symbols across 12 classes — hand-drawn electrical &amp; electronics circuit components. Nature Scientific Reports, November 2025. Best starting point for hand-drawn recognition.</p>
+    <div class="tags"><span class="tag blue">HAND-DRAWN</span><span class="tag green">OPEN</span></div>
+  </div>
+
+  <div class="dataset-card" data-type="PUBLIC">
+    <h4>Digitize-HCD</h4>
+    <span class="dataset-stat">728+</span>
+    <p>Handwritten circuit diagrams with full annotation. Data in Brief 2025. Includes both circuit topology and component class labels.</p>
+    <div class="tags"><span class="tag blue">SKETCHES</span><span class="tag green">OPEN</span></div>
+  </div>
+
+  <div class="dataset-card" data-type="PUBLIC">
+    <h4>Image2Net / SpiceNetlist</h4>
+    <span class="dataset-stat">10,000+</span>
+    <p>Analog circuit image-to-netlist pairs. Used in GNN-ACLP (2025) cross-dataset evaluation — 92–99% link prediction accuracy demonstrated.</p>
+    <div class="tags"><span class="tag purple">NETLIST</span><span class="tag green">OPEN</span></div>
+  </div>
+
+  <div class="dataset-card" data-type="SYNTHETIC">
+    <h4>IEC 60617 Symbol Renders</h4>
+    <span class="dataset-stat">1,900+</span>
+    <p>Programmatically render all IEC 60617 official symbols in GIF/EPS formats at 0/90/180/270° rotations. Augment with sketch-style distortion for training.</p>
+    <div class="tags"><span class="tag amber">SYNTHETIC</span><span class="tag blue">IEC STD</span></div>
+  </div>
+
+  <div class="dataset-card" data-type="OPEN SOURCE">
+    <h4>KiCad Symbol Libraries</h4>
+    <span class="dataset-stat">50,000+</span>
+    <p>Full KiCad 7/8 symbol library — resistors, capacitors, ICs, connectors, power symbols. Parseable with Python kicad-python. Auto-render to images for training data.</p>
+    <div class="tags"><span class="tag green">FREE</span><span class="tag blue">PCB-LEVEL</span></div>
+  </div>
+
+  <div class="dataset-card" data-type="CUSTOM">
+    <h4>Custom Industry Collection</h4>
+    <span class="dataset-stat">TARGET: 10K</span>
+    <p>Survey 200+ engineers; collect power system one-line diagrams (substations, motor control centers), electronics schematics, and mixed-signal designs. Annotate with Roboflow.</p>
+    <div class="tags"><span class="tag red">CUSTOM</span><span class="tag amber">PRIORITY</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     TIMELINE / GANTT
+═══════════════════════════════════════ -->
+<div class="gantt">
+  <div class="section-title">PROJECT TIMELINE (26-WEEK ESTIMATE)</div>
+
+  <div class="gantt-row">
+    <div class="gantt-label">PHASE 0 · Standards</div>
+    <div class="gantt-bar-track">
+      <div class="gantt-bar" style="left:0%; width:12%; background:rgba(90,122,154,0.7);">WK 1–3</div>
+    </div>
+  </div>
+  <div class="gantt-row">
+    <div class="gantt-label">PHASE 1 · Data</div>
+    <div class="gantt-bar-track">
+      <div class="gantt-bar" style="left:10%; width:16%; background:rgba(245,166,35,0.7);">WK 3–7</div>
+    </div>
+  </div>
+  <div class="gantt-row">
+    <div class="gantt-label">PHASE 2 · Vision AI</div>
+    <div class="gantt-bar-track">
+      <div class="gantt-bar" style="left:24%; width:22%; background:rgba(0,212,255,0.7);">WK 7–13</div>
+    </div>
+  </div>
+  <div class="gantt-row">
+    <div class="gantt-label">PHASE 3 · Graph Engine</div>
+    <div class="gantt-bar-track">
+      <div class="gantt-bar" style="left:43%; width:19%; background:rgba(168,85,247,0.7);">WK 12–17</div>
+    </div>
+  </div>
+  <div class="gantt-row">
+    <div class="gantt-label">PHASE 4 · Rules Engine</div>
+    <div class="gantt-bar-track">
+      <div class="gantt-bar" style="left:55%; width:19%; background:rgba(0,255,136,0.7);">WK 15–19</div>
+    </div>
+  </div>
+  <div class="gantt-row">
+    <div class="gantt-label">PHASE 5 · Diagram Gen</div>
+    <div class="gantt-bar-track">
+      <div class="gantt-bar" style="left:65%; width:15%; background:rgba(255,107,107,0.7);">WK 18–22</div>
+    </div>
+  </div>
+  <div class="gantt-row">
+    <div class="gantt-label">PHASE 6-8 · UI &amp; Backend</div>
+    <div class="gantt-bar-track">
+      <div class="gantt-bar" style="left:73%; width:19%; background:rgba(245,166,35,0.7);">WK 20–24</div>
+    </div>
+  </div>
+  <div class="gantt-row">
+    <div class="gantt-label">PHASE 9 · Testing</div>
+    <div class="gantt-bar-track">
+      <div class="gantt-bar" style="left:88%; width:12%; background:rgba(90,122,154,0.7);">WK 24–26</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     CRITICAL CHALLENGES & SOLUTIONS
+═══════════════════════════════════════ -->
+<div class="section-title">CRITICAL CHALLENGES &amp; KNOWN SOLUTIONS</div>
+<div style="margin-bottom: 70px;">
+  <div class="sub-grid" style="grid-template-columns: repeat(2,1fr);">
+
+    <div class="sub-card">
+      <h4><span class="icon">⚠️</span> CHALLENGE: SYMBOL AMBIGUITY</h4>
+      <p style="font-size:13px; color:var(--text-dim); margin:8px 0;">Resistors, inductors, and some transformer symbols look similar in hand-drawn form. Rotating symbols lose their orientation cues.</p>
+      <ul>
+        <li><strong>Solution:</strong> Context-aware classification — use neighboring components to disambiguate (capacitor next to inductor → LC filter, not two inductors)</li>
+        <li><strong>Solution:</strong> Confidence threshold + user confirmation UI for ambiguous cases</li>
+        <li><strong>Solution:</strong> Train separate orientation classifier on top of bounding box detector</li>
+      </ul>
+    </div>
+
+    <div class="sub-card">
+      <h4><span class="icon">⚠️</span> CHALLENGE: DATA SCARCITY</h4>
+      <p style="font-size:13px; color:var(--text-dim); margin:8px 0;">Annotated industrial electrical diagrams are rare — engineers don't share their designs, and annotations are expensive.</p>
+      <ul>
+        <li><strong>Solution:</strong> Synthetic data generation: programmatically compose circuits from IEC symbols + render to image</li>
+        <li><strong>Solution:</strong> Transfer learning: start from YOLO11 pretrained on COCO, fine-tune on small circuit dataset</li>
+        <li><strong>Solution:</strong> Few-shot learning: CLIP-based zero-shot recognition for rare symbols</li>
+      </ul>
+    </div>
+
+    <div class="sub-card">
+      <h4><span class="icon">⚠️</span> CHALLENGE: LLM CIRCUIT ERRORS</h4>
+      <p style="font-size:13px; color:var(--text-dim); margin:8px 0;">Research (CIRCUIT benchmark 2025) shows GPT-4o scores only 48% on circuit reasoning. LLMs hallucinate component values.</p>
+      <ul>
+        <li><strong>Solution:</strong> Never rely on LLM alone for safety-critical sizing. Deterministic expert system as primary, LLM as assistant only</li>
+        <li><strong>Solution:</strong> SPICE simulation verification: generate → simulate → check → refine loop</li>
+        <li><strong>Solution:</strong> Fine-tune on domain-specific EE textbooks + IEC/NEC standards corpus</li>
+      </ul>
+    </div>
+
+    <div class="sub-card">
+      <h4><span class="icon">⚠️</span> CHALLENGE: DUAL-DOMAIN COMPLEXITY</h4>
+      <p style="font-size:13px; color:var(--text-dim); margin:8px 0;">Power systems (kV, kA) and electronics (mV, µA) have completely different scale, symbols, conventions, and rules — a unified model must handle both.</p>
+      <ul>
+        <li><strong>Solution:</strong> Automatic domain detection from equipment list (voltage/current magnitudes)</li>
+        <li><strong>Solution:</strong> Domain-conditional model: shared backbone, domain-specific heads for rules</li>
+        <li><strong>Solution:</strong> Separate symbol dictionaries: IEC power symbols vs. IEC electronics symbols</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     REFERENCES
+═══════════════════════════════════════ -->
+<div class="section-title">ACADEMIC &amp; INDUSTRY REFERENCES</div>
+<div style="background:var(--bg2); border:1px solid var(--border); padding:28px; margin-bottom: 70px;">
+  <div class="sub-grid" style="grid-template-columns: repeat(2,1fr);">
+    <div>
+      <p style="font-family:'Share Tech Mono',monospace; font-size:11px; color:var(--electric); margin-bottom:16px; letter-spacing:2px;">PAPERS &amp; RESEARCH</p>
+      <ul class="rule-list" style="font-size:12px;">
+        <li>IEEE Xplore (2024) — <em>Hand-drawn Electric Circuit Recognition using R-CNN</em> — Faster RCNN, 75.9% mAP</li>
+        <li>Nature Sci. Reports (2025) — <em>JUHCCR-v1: Database for Hand-drawn Circuit Component Recognition</em></li>
+        <li>Sensors MDPI (2024) — <em>Parsing Netlists from Images via Graph Attention Network</em> — 3-module pipeline</li>
+        <li>ScienceDirect (2025) — <em>GNN-ACLP: Analog Circuit Link Prediction</em> — 92–99% cross-dataset accuracy</li>
+        <li>arXiv (2025) — <em>CircuitLM: Multi-Agent LLM Framework for Circuit Schematic Generation</em></li>
+        <li>arXiv (2025) — <em>AnaFlow: Agentic LLM for Analog Circuit Sizing (KU Leuven)</em></li>
+        <li>arXiv (2025) — <em>EEsizer: LLM-Based AI Agent for AMS Circuit Sizing</em></li>
+        <li>arXiv (2025) — <em>CIRCUIT Benchmark: LLM Circuit Reasoning — GPT-4o at 48%</em></li>
+        <li>arXiv (2025) — <em>HWE-Bench: LLMs for Board-level Schematic Design — 8.15% pass rate</em></li>
+        <li>ScienceDirect (2023) — <em>Practical SLD Recognition via Digital Image Processing</em></li>
+        <li>arXiv (2019) — <em>Substation One-Line Diagram Auto-Generation (GEIRI North America)</em></li>
+        <li>USPTO Patent 11,423,495 — <em>System for Generating SLDs for Industrial Automation</em></li>
+      </ul>
+    </div>
+    <div>
+      <p style="font-family:'Share Tech Mono',monospace; font-size:11px; color:var(--amber); margin-bottom:16px; letter-spacing:2px;">STANDARDS &amp; TOOLS</p>
+      <ul class="rule-list" style="font-size:12px;">
+        <li>IEC 60617:2026 DB — 1,900+ graphical symbols for electrotechnical diagrams</li>
+        <li>IEEE Std 315 / ANSI Y32.2 — Graphic Symbols for Electrical and Electronics Diagrams</li>
+        <li>IEC 60364 — Low-voltage electrical installations</li>
+        <li>NFPA 70 (NEC 2023) — National Electrical Code</li>
+        <li>IEC 60947 — Switchgear and controlgear standards</li>
+        <li>IEEE 1584-2018 — Arc Flash Hazard Calculations</li>
+        <li>Ultralytics YOLO11 Docs — docs.ultralytics.com</li>
+        <li>PyTorch Geometric — pytorch-geometric.readthedocs.io</li>
+        <li>Schemdraw — schemdraw.readthedocs.io</li>
+        <li>ezdxf — ezdxf.readthedocs.io</li>
+        <li>SKiDL — pypi.org/project/skidl (Python netlist generation)</li>
+        <li>PaddleOCR — github.com/PaddlePaddle/PaddleOCR</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════ -->
+<footer>
+  <div class="circuit-deco"></div>
+  <p>
+    <span class="footer-highlight">AI CIRCUIT ONE-LINE DIAGRAM GENERATOR</span>
+    &nbsp;·&nbsp; ENGINEERING ROADMAP v1.0
+    &nbsp;·&nbsp; RESEARCH-BACKED &amp; PRODUCTION-READY
+  </p>
+  <p style="margin-top:12px;">
+    PHASES: 9 &nbsp;·&nbsp;
+    ESTIMATED BUILD TIME: <span class="footer-highlight">26 WEEKS</span> &nbsp;·&nbsp;
+    COMPLEXITY: <span style="color:var(--red);">INDUSTRIAL-GRADE</span>
+  </p>
+  <p style="margin-top:12px; color:#2a4060; font-size:10px;">
+    SOURCES: IEEE XPLORE · ARXIV · NATURE SCIENTIFIC REPORTS · SCIENCEDIRECT · IEC.CH · USPTO PATENTS · ULTRALYTICS DOCS
+  </p>
+</footer>
+
+</div><!-- end .wrapper -->
+</body>
+</html>
